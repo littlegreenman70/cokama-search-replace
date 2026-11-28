@@ -35,3 +35,7 @@
 ## Before wordpress.org submission
 
 - Banner/icon artwork (`.wordpress-org/banner-*.png`, `icon-*.png`). Screenshots 1–4 are real captures from a WordPress 6.5 / PHP 7.4 site.
+
+### 2026-11-28 plurals / final pass
+- Plural forms for run/undo notices. Plugin Check DirectDB false positives ignored with line-level reasons (own backup table / quoted identifiers).
+

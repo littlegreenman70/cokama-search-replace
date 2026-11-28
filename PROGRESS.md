@@ -9,3 +9,8 @@
 | 5 Screens | done | Search & replace, Change domain, History & undo |
 | 6 Tests | done | Unit + integration, run on PHP 7.4 and 8.3 |
 | 7 CI | done | PHPCS, PHPStan, unit, integration (8.3 and 7.4), Plugin Check, 7.4 lint of the zip |
+
+## 2026-11-28 final 1.0.0 pass
+- Plural forms for run/undo notices. Plugin Check DirectDB false positives ignored with line-level reasons (own backup table / quoted identifiers).
+- Lint/analyse/unit/integration/build/Plugin Check re-run; zip refreshed in ~/Downloads.
+

@@ -99,7 +99,12 @@ final class Screens {
 			$t   = (array) $flash['totals'];
 			$msg = sprintf(
 				/* translators: 1: values changed, 2: rows, 3: tables */
-				__( 'Done. Changed %1$s values in %2$s rows across %3$s tables. The original values are saved, so you can undo this from History & undo.', 'iworksie-search-replace' ),
+				_n(
+					'Done. Changed %1$s value in %2$s rows across %3$s tables. The original values are saved, so you can undo this from History & undo.',
+					'Done. Changed %1$s values in %2$s rows across %3$s tables. The original values are saved, so you can undo this from History & undo.',
+					(int) $t['cells'],
+					'iworksie-search-replace'
+				),
 				number_format_i18n( (int) $t['cells'] ),
 				number_format_i18n( (int) $t['rows'] ),
 				number_format_i18n( (int) $t['tables'] )
@@ -109,7 +114,12 @@ final class Screens {
 				echo '<p>' . esc_html(
 					sprintf(
 						/* translators: %s: number of rows */
-						__( '%s rows could not be written (the database refused the new value) and were left unchanged.', 'iworksie-search-replace' ),
+						_n(
+							'%s row could not be written (the database refused the new value) and was left unchanged.',
+							'%s rows could not be written (the database refused the new value) and were left unchanged.',
+							(int) $t['failed'],
+							'iworksie-search-replace'
+						),
 						number_format_i18n( (int) $t['failed'] )
 					)
 				) . '</p>';
@@ -122,7 +132,12 @@ final class Screens {
 		if ( SearchReplaceJob::MODE_UNDO === $flash['mode'] ) {
 			$msg = sprintf(
 				/* translators: %s: number of values */
-				__( 'Undo finished. Restored %s original values.', 'iworksie-search-replace' ),
+				_n(
+					'Undo finished. Restored %s original value.',
+					'Undo finished. Restored %s original values.',
+					(int) $flash['restored'],
+					'iworksie-search-replace'
+				),
 				number_format_i18n( (int) $flash['restored'] )
 			);
 			$type = ( (int) $flash['conflicts'] > 0 || (int) $flash['failed'] > 0 ) ? 'warning' : 'success';
@@ -131,7 +146,12 @@ final class Screens {
 				echo '<p>' . esc_html(
 					sprintf(
 						/* translators: %s: number of values */
-						__( '%s values were edited again after this run (or their row was deleted), so they were left as they are now. Their originals are still saved in History & undo.', 'iworksie-search-replace' ),
+						_n(
+							'%s value was edited again after this run (or its row was deleted), so it was left as it is now. Its original is still saved in History & undo.',
+							'%s values were edited again after this run (or their row was deleted), so they were left as they are now. Their originals are still saved in History & undo.',
+							(int) $flash['conflicts'],
+							'iworksie-search-replace'
+						),
 						number_format_i18n( (int) $flash['conflicts'] )
 					)
 				) . '</p>';
@@ -140,7 +160,12 @@ final class Screens {
 				echo '<p>' . esc_html(
 					sprintf(
 						/* translators: %s: number of values */
-						__( '%s values could not be restored by the database.', 'iworksie-search-replace' ),
+						_n(
+							'%s value could not be restored by the database.',
+							'%s values could not be restored by the database.',
+							(int) $flash['failed'],
+							'iworksie-search-replace'
+						),
 						number_format_i18n( (int) $flash['failed'] )
 					)
 				) . '</p>';

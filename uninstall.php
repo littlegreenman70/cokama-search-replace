@@ -18,7 +18,7 @@ global $wpdb;
  */
 function iwiesr_uninstall_site() {
 	global $wpdb;
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
 	$names = $wpdb->get_col(
 		$wpdb->prepare(
 			"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
@@ -44,7 +44,7 @@ if ( is_multisite() ) {
 		iwiesr_uninstall_site();
 		restore_current_blog();
 	}
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
 	$iwiesr_site_options = $wpdb->get_col(
 		$wpdb->prepare(
 			"SELECT meta_key FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s",
@@ -60,5 +60,4 @@ if ( is_multisite() ) {
 }
 
 $iwiesr_table = $wpdb->base_prefix . 'iwiesr_backup';
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- own table on uninstall.
-$wpdb->query( "DROP TABLE IF EXISTS `{$iwiesr_table}`" );
+$wpdb->query( "DROP TABLE IF EXISTS `{$iwiesr_table}`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table/identifiers are prefixed or quoted; values prepared.

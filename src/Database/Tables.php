@@ -46,8 +46,7 @@ final class Tables {
 		global $wpdb;
 
 		$prefix = (string) $wpdb->prefix;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- live table list.
-		$rows = $wpdb->get_results( $wpdb->prepare( 'SHOW TABLE STATUS LIKE %s', $wpdb->esc_like( (string) $wpdb->base_prefix ) . '%' ), ARRAY_A );
+		$rows   = $wpdb->get_results( $wpdb->prepare( 'SHOW TABLE STATUS LIKE %s', $wpdb->esc_like( (string) $wpdb->base_prefix ) . '%' ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table/identifiers are prefixed or quoted; values prepared.
 		if ( ! is_array( $rows ) ) {
 			return array();
 		}
@@ -195,11 +194,9 @@ final class Tables {
 			return self::$describe_cache[ $cache_key ];
 		}
 
-		$quoted = self::quote( $table );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- identifier quoted by self::quote() and whitelisted by caller.
-		$columns = $wpdb->get_results( "SHOW FULL COLUMNS FROM {$quoted}", ARRAY_A );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- as above.
-		$keys = $wpdb->get_results( "SHOW KEYS FROM {$quoted}", ARRAY_A );
+		$quoted  = self::quote( $table );
+		$columns = $wpdb->get_results( "SHOW FULL COLUMNS FROM {$quoted}", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table/identifiers are prefixed or quoted; values prepared.
+		$keys    = $wpdb->get_results( "SHOW KEYS FROM {$quoted}", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table/identifiers are prefixed or quoted; values prepared.
 
 		$info = array(
 			'key'         => array(),

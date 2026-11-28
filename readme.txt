@@ -83,6 +83,7 @@ No. It makes no external HTTP requests and collects no analytics.
 == Changelog ==
 
 = 1.0.0 =
+* Use singular/plural forms for run and undo result notices.
 * Initial release: free row-by-row preview, one-click undo, Change domain preset, serialized-safe editing, batched and resumable runs.
 
 == Upgrade Notice ==

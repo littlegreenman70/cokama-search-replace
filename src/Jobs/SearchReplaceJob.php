@@ -450,8 +450,7 @@ final class SearchReplaceJob implements Job {
 		$sql   .= ' ORDER BY ' . implode( ', ', $keys ) . ' LIMIT %d';
 		$args[] = (int) $limit;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders -- identifiers are whitelisted and quoted; values go through prepare().
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $args ), ARRAY_A );
+		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $args ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table/identifiers are prefixed or quoted; values prepared.
 		if ( '' !== $wpdb->last_error ) {
 			return null;
 		}
@@ -488,7 +487,7 @@ final class SearchReplaceJob implements Job {
 		foreach ( $key as $k => $v ) {
 			$where[ (string) $k ] = (string) $v;
 		}
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- the whole point of the plugin; caches flushed after each step.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the whole point of the plugin; caches flushed after each step.
 		$ok = $wpdb->update( $table, $data, $where, array_fill( 0, count( $data ), '%s' ), array_fill( 0, count( $where ), '%s' ) );
 		if ( false === $ok ) {
 			foreach ( $backup_ids as $b ) {
@@ -534,8 +533,7 @@ final class SearchReplaceJob implements Job {
 					$conds[] = Tables::quote_p( (string) $k ) . ' = %s';
 					$args[]  = (string) $v;
 				}
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.NotPrepared,WordPress.DB.PreparedSQLPlaceholders -- identifiers quoted; values prepared.
-				$current = $wpdb->get_var( $wpdb->prepare( 'SELECT ' . Tables::quote_p( $column ) . ' FROM ' . Tables::quote_p( $table ) . ' WHERE ' . implode( ' AND ', $conds ) . ' LIMIT 1', $args ) );
+				$current = $wpdb->get_var( $wpdb->prepare( 'SELECT ' . Tables::quote_p( $column ) . ' FROM ' . Tables::quote_p( $table ) . ' WHERE ' . implode( ' AND ', $conds ) . ' LIMIT 1', $args ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table/identifiers are prefixed or quoted; values prepared.
 
 				if ( null === $current || ! hash_equals( (string) $b['new_hash'], sha1( (string) $current ) ) ) {
 					// Changed (or deleted) since this run: leave it alone, keep the backup row.
@@ -547,7 +545,7 @@ final class SearchReplaceJob implements Job {
 				foreach ( $key as $k => $v ) {
 					$where[ (string) $k ] = (string) $v;
 				}
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
 				$ok = $wpdb->update( $table, array( $column => (string) $b['old_value'] ), $where, array( '%s' ), array_fill( 0, count( $where ), '%s' ) );
 				if ( false === $ok ) {
 					++$state['failed'];
@@ -588,8 +586,7 @@ final class SearchReplaceJob implements Job {
 			return null;
 		}
 		$k = Tables::quote( $info['key'][0] );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQL.NotPrepared -- identifiers quoted.
-		$r = $wpdb->get_row( "SELECT MIN({$k}) AS lo, MAX({$k}) AS hi FROM " . Tables::quote( $table ), ARRAY_A );
+		$r = $wpdb->get_row( "SELECT MIN({$k}) AS lo, MAX({$k}) AS hi FROM " . Tables::quote( $table ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table/identifiers are prefixed or quoted; values prepared.
 		if ( ! is_array( $r ) || null === $r['lo'] ) {
 			return null;
 		}
