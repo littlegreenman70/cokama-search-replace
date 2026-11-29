@@ -242,6 +242,7 @@ final class Screens {
 		$replace = isset( $c['replace'] ) ? (string) $c['replace'] : '';
 		$ignore  = isset( $c['case'] ) && 'ignore' === $c['case'];
 		$regex   = isset( $c['mode'] ) && Matcher::MODE_REGEX === $c['mode'];
+		$short   = ! empty( $c['short'] );
 
 		echo '<form class="iwiesr-form" data-iwiesr-form novalidate>';
 		echo '<input type="hidden" name="mode" value="plain" data-iwiesr-mode>';
@@ -255,7 +256,7 @@ final class Screens {
 		echo '<input type="text" class="large-text code" id="iwiesr-replace" name="replace" value="' . esc_attr( $replace ) . '" autocomplete="off" spellcheck="false">';
 		echo '<span class="description">' . esc_html__( 'Leave empty to delete the matched text.', 'iworksie-search-replace' ) . '</span></p>';
 
-		echo '<p class="iwiesr-short" data-iwiesr-short hidden><label><input type="checkbox" name="confirm_short" value="1"> ';
+		echo '<p class="iwiesr-short" data-iwiesr-short hidden><label><input type="checkbox" name="confirm_short" value="1"' . checked( $short, true, false ) . '> ';
 		echo esc_html__( 'I understand: very short searches can match inside other words (for example "cat" inside "category").', 'iworksie-search-replace' ) . '</label></p>';
 
 		echo '<fieldset class="iwiesr-field"><legend>' . esc_html__( 'Upper and lower case', 'iworksie-search-replace' ) . '</legend>';

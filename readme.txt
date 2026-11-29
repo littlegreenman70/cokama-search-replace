@@ -4,7 +4,7 @@ Tags: search replace, migration, change domain, database, serialized
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.18
+Stable tag: 1.2.19
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -82,13 +82,14 @@ No. It makes no external HTTP requests and collects no analytics.
 
 == Changelog ==
 
-= 1.2.18 =
+= 1.2.19 =
 
-* Version set to 1.2.18 for wordpress.org submission.
+* Previewed short-search confirmation stays ticked when the form reloads, so the exact preview can be applied without re-ticking it.
+* Version set to 1.2.19 for wordpress.org submission.
 * Use singular/plural forms for run and undo result notices.
 * Initial release: free row-by-row preview, one-click undo, Change domain preset, serialized-safe editing, batched and resumable runs.
 
 == Upgrade Notice ==
 
-= 1.2.18 =
+= 1.2.19 =
 Initial release.

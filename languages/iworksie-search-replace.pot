@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: iWorks.ie Search & Replace 1.2.18\n"
+"Project-Id-Version: iWorks.ie Search & Replace 1.2.19\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/iworksie-search-replace\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-29T11:07:52+00:00\n"
+"POT-Creation-Date: 2026-11-29T14:08:15+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: iworksie-search-replace\n"
@@ -167,352 +167,352 @@ msgstr ""
 msgid "Stop"
 msgstr ""
 
-#: src/Admin/Screens.php:249
+#: src/Admin/Screens.php:250
 msgid "What to change"
 msgstr ""
 
-#: src/Admin/Screens.php:251
+#: src/Admin/Screens.php:252
 msgid "Search for"
 msgstr ""
 
-#: src/Admin/Screens.php:254
+#: src/Admin/Screens.php:255
 msgid "Replace with"
 msgstr ""
 
-#: src/Admin/Screens.php:256
+#: src/Admin/Screens.php:257
 msgid "Leave empty to delete the matched text."
 msgstr ""
 
-#: src/Admin/Screens.php:259
+#: src/Admin/Screens.php:260
 msgid "I understand: very short searches can match inside other words (for example \"cat\" inside \"category\")."
 msgstr ""
 
-#: src/Admin/Screens.php:261
+#: src/Admin/Screens.php:262
 msgid "Upper and lower case"
 msgstr ""
 
-#: src/Admin/Screens.php:263
+#: src/Admin/Screens.php:264
 msgid "Match exactly"
 msgstr ""
 
-#: src/Admin/Screens.php:263
+#: src/Admin/Screens.php:264
 msgid "Searching \"Apple\" finds \"Apple\" only, not \"apple\" or \"APPLE\"."
 msgstr ""
 
-#: src/Admin/Screens.php:265
+#: src/Admin/Screens.php:266
 msgid "Ignore case"
 msgstr ""
 
-#: src/Admin/Screens.php:265
+#: src/Admin/Screens.php:266
 msgid "Searching \"Apple\" also finds \"apple\" and \"APPLE\", and replaces them all with exactly what you typed above."
 msgstr ""
 
-#: src/Admin/Screens.php:268
+#: src/Admin/Screens.php:269
 msgid "Advanced"
 msgstr ""
 
-#: src/Admin/Screens.php:269
+#: src/Admin/Screens.php:270
 msgid "Treat the search as a regular expression"
 msgstr ""
 
-#: src/Admin/Screens.php:270
+#: src/Admin/Screens.php:271
 msgid "For developers. Type the pattern without delimiters, e.g. colou?r or (\\d{4})-(\\d{2}). Use $1, $2 in the replacement to reuse captured groups. Off by default: with it off, every character is matched literally."
 msgstr ""
 
-#: src/Admin/Screens.php:299
+#: src/Admin/Screens.php:300
 msgid "Move this site to a new address"
 msgstr ""
 
-#: src/Admin/Screens.php:300
+#: src/Admin/Screens.php:301
 msgid "Use this after copying a site to a new domain, or moving from http to https. It finds every form the old address is stored in, including the ones a plain search misses."
 msgstr ""
 
-#: src/Admin/Screens.php:302
+#: src/Admin/Screens.php:303
 msgid "Old address"
 msgstr ""
 
-#: src/Admin/Screens.php:305
+#: src/Admin/Screens.php:306
 msgid "New address"
 msgstr ""
 
-#: src/Admin/Screens.php:307
+#: src/Admin/Screens.php:308
 msgid "Filled in with this site's current address. Include https:// and any sub-folder, with no trailing slash."
 msgstr ""
 
-#: src/Admin/Screens.php:309
+#: src/Admin/Screens.php:310
 msgid "Also change the www / non-www version of the old address"
 msgstr ""
 
-#: src/Admin/Screens.php:311
+#: src/Admin/Screens.php:312
 msgid "This covers:"
 msgstr ""
 
-#: src/Admin/Screens.php:312
+#: src/Admin/Screens.php:313
 msgid "http://, https:// and protocol-relative //old-site.com links (all become the new address, so http links are upgraded too)"
 msgstr ""
 
-#: src/Admin/Screens.php:313
+#: src/Admin/Screens.php:314
 msgid "JSON-escaped links such as https:\\/\\/old-site.com used by page builders and blocks"
 msgstr ""
 
 #. translators: %s: example of a URL-encoded address
-#: src/Admin/Screens.php:315
+#: src/Admin/Screens.php:316
 #, php-format
 msgid "URL-encoded links such as %s in share buttons and redirects"
 msgstr ""
 
-#: src/Admin/Screens.php:316
+#: src/Admin/Screens.php:317
 msgid "Links inside serialized settings (widgets, theme options), with lengths fixed so nothing breaks"
 msgstr ""
 
-#: src/Admin/Screens.php:317
+#: src/Admin/Screens.php:318
 msgid "It will not touch look-alike domains: old-site.com.au or old-site.company stay as they are. Plain mentions without http or // (such as email addresses) are not changed; use the Search & replace tab for those."
 msgstr ""
 
-#: src/Admin/Screens.php:341
+#: src/Admin/Screens.php:342
 msgid "Where to look"
 msgstr ""
 
-#: src/Admin/Screens.php:343
+#: src/Admin/Screens.php:344
 msgid "WordPress tables"
 msgstr ""
 
-#: src/Admin/Screens.php:344
+#: src/Admin/Screens.php:345
 msgid "All tables"
 msgstr ""
 
-#: src/Admin/Screens.php:345
+#: src/Admin/Screens.php:346
 msgid "None"
 msgstr ""
 
-#: src/Admin/Screens.php:348
+#: src/Admin/Screens.php:349
 msgid "Tables"
 msgstr ""
 
-#: src/Admin/Screens.php:358
+#: src/Admin/Screens.php:359
 msgid "Passwords and this plugin's own data are never changed."
 msgstr ""
 
-#: src/Admin/Screens.php:359
+#: src/Admin/Screens.php:360
 msgid "Also change post GUIDs"
 msgstr ""
 
-#: src/Admin/Screens.php:360
+#: src/Admin/Screens.php:361
 msgid "Usually leave this off. GUIDs are permanent IDs that feed readers use to spot new posts; WordPress recommends never changing them on a live site. Turn it on for a brand-new copy that has never been public."
 msgstr ""
 
-#: src/Admin/Screens.php:371
+#: src/Admin/Screens.php:372
 msgid "Preview changes"
 msgstr ""
 
-#: src/Admin/Screens.php:372
+#: src/Admin/Screens.php:373
 msgid "Nothing is changed yet. You will see every change first."
 msgstr ""
 
-#: src/Admin/Screens.php:388
+#: src/Admin/Screens.php:389
 msgid "Preview"
 msgstr ""
 
 #. translators: %s: time ago, e.g. "2 mins"
-#: src/Admin/Screens.php:392
+#: src/Admin/Screens.php:393
 #, php-format
 msgid "%s ago"
 msgstr ""
 
-#: src/Admin/Screens.php:398
+#: src/Admin/Screens.php:399
 msgid "No matches found. Nothing would change."
 msgstr ""
 
-#: src/Admin/Screens.php:400
+#: src/Admin/Screens.php:401
 msgid "Clear preview"
 msgstr ""
 
 #. translators: 1: matches, 2: values, 3: rows, 4: tables
-#: src/Admin/Screens.php:408
+#: src/Admin/Screens.php:409
 #, php-format
 msgid "%1$s matches in %2$s values (%3$s rows) across %4$s tables would change."
 msgstr ""
 
-#: src/Admin/Screens.php:417
+#: src/Admin/Screens.php:418
 msgid "This changes your site address. After applying, you will need to log in again at the new address."
 msgstr ""
 
 #. translators: %s: number of values
-#: src/Admin/Screens.php:430
+#: src/Admin/Screens.php:431
 #, php-format
 msgid "%s value left alone (see below)."
 msgid_plural "%s values left alone (see below)."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/Screens.php:444
+#: src/Admin/Screens.php:445
 msgid "Table"
 msgstr ""
 
-#: src/Admin/Screens.php:445
+#: src/Admin/Screens.php:446
 msgid "Rows"
 msgstr ""
 
-#: src/Admin/Screens.php:446
-#: src/Admin/Screens.php:563
+#: src/Admin/Screens.php:447
+#: src/Admin/Screens.php:564
 msgid "Values"
 msgstr ""
 
-#: src/Admin/Screens.php:447
+#: src/Admin/Screens.php:448
 msgid "Notes"
 msgstr ""
 
-#: src/Admin/Screens.php:455
+#: src/Admin/Screens.php:456
 msgid "Every change, row by row"
 msgstr ""
 
 #. translators: 1: shown, 2: total
-#: src/Admin/Screens.php:460
+#: src/Admin/Screens.php:461
 #, php-format
 msgid "Showing the first %1$s of %2$s changed values. The counts above include all of them."
 msgstr ""
 
 #. translators: %s: row id
-#: src/Admin/Screens.php:473
+#: src/Admin/Screens.php:474
 #, php-format
 msgid "row %s"
 msgstr ""
 
 #. translators: %s: number of matches
-#: src/Admin/Screens.php:481
+#: src/Admin/Screens.php:482
 #, php-format
 msgid "%s matches"
 msgstr ""
 
-#: src/Admin/Screens.php:488
+#: src/Admin/Screens.php:489
 msgid "Before"
 msgstr ""
 
-#: src/Admin/Screens.php:489
+#: src/Admin/Screens.php:490
 msgid "After"
 msgstr ""
 
 #. translators: %s: number of values
-#: src/Admin/Screens.php:499
+#: src/Admin/Screens.php:500
 #, php-format
 msgid "Apply changes to %s value"
 msgid_plural "Apply changes to %s values"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/Screens.php:503
+#: src/Admin/Screens.php:504
 msgid "Discard preview"
 msgstr ""
 
-#: src/Admin/Screens.php:504
+#: src/Admin/Screens.php:505
 msgid "Before anything is written, the original of every changed value is saved, so you can undo this run from History & undo. A full database backup is still a good idea before large changes."
 msgstr ""
 
 #. translators: %s: number of values
-#: src/Admin/Screens.php:522
+#: src/Admin/Screens.php:523
 #, php-format
 msgid "%s values hold serialized PHP data in a format this plugin could not read safely, so they were left unchanged."
 msgstr ""
 
 #. translators: %s: number of values
-#: src/Admin/Screens.php:524
+#: src/Admin/Screens.php:525
 #, php-format
 msgid "%s serialized values would not have been readable after the change, so they were left unchanged."
 msgstr ""
 
 #. translators: %s: number of values
-#: src/Admin/Screens.php:526
+#: src/Admin/Screens.php:527
 #, php-format
 msgid "%s values were too large or complex for the regular expression and were left unchanged."
 msgstr ""
 
-#: src/Admin/Screens.php:548
+#: src/Admin/Screens.php:549
 msgid "Applied runs"
 msgstr ""
 
 #. translators: %d: number of runs
-#: src/Admin/Screens.php:552
+#: src/Admin/Screens.php:553
 #, php-format
 msgid "The last %d run keeps its undo data. Older runs are removed automatically."
 msgid_plural "The last %d runs keep their undo data. Older runs are removed automatically."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/Screens.php:558
+#: src/Admin/Screens.php:559
 msgid "No changes applied yet. Runs you apply will appear here with an Undo button."
 msgstr ""
 
-#: src/Admin/Screens.php:563
+#: src/Admin/Screens.php:564
 msgid "When"
 msgstr ""
 
-#: src/Admin/Screens.php:563
+#: src/Admin/Screens.php:564
 msgid "Change"
 msgstr ""
 
-#: src/Admin/Screens.php:563
+#: src/Admin/Screens.php:564
 msgid "Status"
 msgstr ""
 
-#: src/Admin/Screens.php:563
+#: src/Admin/Screens.php:564
 msgid "Undo data"
 msgstr ""
 
-#: src/Admin/Screens.php:563
+#: src/Admin/Screens.php:564
 msgid "Actions"
 msgstr ""
 
-#: src/Admin/Screens.php:579
+#: src/Admin/Screens.php:580
 msgid "domain"
 msgstr ""
 
-#: src/Admin/Screens.php:587
+#: src/Admin/Screens.php:588
 msgid "Undo"
 msgstr ""
 
-#: src/Admin/Screens.php:589
+#: src/Admin/Screens.php:590
 msgid "Delete undo data"
 msgstr ""
 
-#: src/Admin/Screens.php:593
+#: src/Admin/Screens.php:594
 msgid "Undo puts back the original value of every cell this run changed. If a value was edited again since, it is left as it is now, so newer work is never overwritten. When undoing several runs, undo the newest first."
 msgstr ""
 
-#: src/Admin/Screens.php:608
+#: src/Admin/Screens.php:609
 msgid "Applied"
 msgstr ""
 
-#: src/Admin/Screens.php:610
+#: src/Admin/Screens.php:611
 msgid "Undone"
 msgstr ""
 
 #. translators: %s: number of values
-#: src/Admin/Screens.php:614
+#: src/Admin/Screens.php:615
 #, php-format
 msgid "Partly undone: %s values had changed again and were left as they are"
 msgstr ""
 
-#: src/Admin/Screens.php:618
+#: src/Admin/Screens.php:619
 msgid "In progress"
 msgstr ""
 
-#: src/Admin/Screens.php:618
+#: src/Admin/Screens.php:619
 msgid "Stopped part-way (changes so far can be undone)"
 msgstr ""
 
-#: src/Admin/Screens.php:632
+#: src/Admin/Screens.php:633
 msgid "Skipped: this table has no primary key, so changes could not be undone safely."
 msgstr ""
 
-#: src/Admin/Screens.php:634
+#: src/Admin/Screens.php:635
 msgid "Skipped: the table could not be read."
 msgstr ""
 
-#: src/Admin/Screens.php:636
+#: src/Admin/Screens.php:637
 msgid "Stopped: the database returned an error while reading this table."
 msgstr ""
 
-#: src/Admin/Screens.php:673
+#: src/Admin/Screens.php:674
 msgid "removed"
 msgstr ""
 
