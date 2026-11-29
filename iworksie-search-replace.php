@@ -3,7 +3,7 @@
  * Plugin Name:       iWorks.ie Search & Replace
  * Plugin URI:        https://www.iworks.ie
  * Description:       Search and replace across your database with a free row-by-row preview, a Change domain preset, serialized-safe editing and one-click undo.
- * Version:           1.0.0
+ * Version:           1.2.18
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            iWorks.ie
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'IWIESR_VERSION', '1.0.0' );
+define( 'IWIESR_VERSION', '1.2.18' );
 define( 'IWIESR_FILE', __FILE__ );
 define( 'IWIESR_PATH', plugin_dir_path( __FILE__ ) );
 define( 'IWIESR_URL', plugin_dir_url( __FILE__ ) );

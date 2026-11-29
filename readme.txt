@@ -4,7 +4,7 @@ Tags: search replace, migration, change domain, database, serialized
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.2.18
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -82,11 +82,13 @@ No. It makes no external HTTP requests and collects no analytics.
 
 == Changelog ==
 
-= 1.0.0 =
+= 1.2.18 =
+
+* Version set to 1.2.18 for wordpress.org submission.
 * Use singular/plural forms for run and undo result notices.
 * Initial release: free row-by-row preview, one-click undo, Change domain preset, serialized-safe editing, batched and resumable runs.
 
 == Upgrade Notice ==
 
-= 1.0.0 =
+= 1.2.18 =
 Initial release.

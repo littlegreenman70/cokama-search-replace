@@ -14,3 +14,5 @@
 - Plural forms for run/undo notices. Plugin Check DirectDB false positives ignored with line-level reasons (own backup table / quoted identifiers).
 - Lint/analyse/unit/integration/build/Plugin Check re-run; zip refreshed in ~/Downloads.
 
+## 2026-11-29 version 1.2.18
+- [x] Bumped Version header, constant, Stable tag, pot, changelog to 1.2.18

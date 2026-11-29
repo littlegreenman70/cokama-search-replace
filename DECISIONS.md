@@ -39,3 +39,8 @@
 ### 2026-11-28 plurals / final pass
 - Plural forms for run/undo notices. Plugin Check DirectDB false positives ignored with line-level reasons (own backup table / quoted identifiers).
 
+
+### 2026-11-29 pre-submission / 1.2.18
+- Version set to 1.2.18 across header, constant, Stable tag, pot and changelog (Cormac's chosen submission version).
+- Main plugin file and uninstall.php keep the ABSPATH direct-access guard. PSR-4 class files under src/ do not: exiting when ABSPATH is undefined breaks Composer autoload and Brain Monkey unit tests before WordPress loads. CatcherBase.php (SMTP) keeps its existing guard because it is a non-class bootstrap-style file.
+- Lint (WPCS + PHPCompatibilityWP 7.4) and PHPStan clean. Security sweep found no new issues beyond previously documented base64/unserialize/innerHTML uses.
