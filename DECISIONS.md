@@ -48,3 +48,5 @@
 ### 2026-11-29 preview form state / 1.2.19
 - Stored preview config now re-ticks the short-search confirmation box, so an approved short preview can be applied without re-entering consent.
 - Version set to 1.2.19 across header, constant, Stable tag, pot and changelog for this release pass.
+
+| 2026-11-29 | Pass `site_page_url` and `service_line` into tools-core 1.2.0 footer. | Links each plugin screen to its live iworks.ie /wp-tools/ page with UTM. |

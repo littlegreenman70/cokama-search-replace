@@ -80,6 +80,8 @@ final class Plugin {
 				'description' => __( 'Search and replace across your database with a free row-by-row preview and one-click undo.', 'iworksie-search-replace' ),
 				'icon'        => 'dashicons-search',
 				'tagline'     => __( 'See every change before it happens, and undo any run with one click.', 'iworksie-search-replace' ),
+				'site_page_url' => 'https://iworks.ie/wp-tools/search-replace/',
+				'service_line'  => __( 'Changing your domain? iWorks can manage the whole move, redirects and all →', 'iworksie-search-replace' ),
 			)
 		);
 

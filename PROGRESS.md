@@ -20,3 +20,7 @@
 ## 2026-11-29 version 1.2.19
 - [x] Preserved the short-search confirmation tick box after preview reloads.
 - [x] Bumped Version header, constant, Stable tag, pot and changelog to 1.2.19
+
+## 1.2.19 footer
+
+- Pass site_page_url + service_line into shared core footer.

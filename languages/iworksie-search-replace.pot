@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-29T14:08:15+00:00\n"
+"POT-Creation-Date: 2026-11-29T16:13:29+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: iworksie-search-replace\n"
@@ -551,8 +551,8 @@ msgid "Checking %1$s (table %2$d of %3$d)…"
 msgstr ""
 
 #: src/Plugin.php:75
-#: src/Plugin.php:93
-#: src/Plugin.php:94
+#: src/Plugin.php:95
+#: src/Plugin.php:96
 msgid "Search & Replace"
 msgstr ""
 
@@ -564,29 +564,33 @@ msgstr ""
 msgid "See every change before it happens, and undo any run with one click."
 msgstr ""
 
-#: src/Plugin.php:129
-msgid "Checking your request…"
-msgstr ""
-
-#: src/Plugin.php:130
-msgid "Something went wrong. Reload the page and try again."
+#: src/Plugin.php:84
+msgid "Changing your domain? iWorks can manage the whole move, redirects and all →"
 msgstr ""
 
 #: src/Plugin.php:131
+msgid "Checking your request…"
+msgstr ""
+
+#: src/Plugin.php:132
+msgid "Something went wrong. Reload the page and try again."
+msgstr ""
+
+#: src/Plugin.php:133
 msgid "Stopped."
 msgstr ""
 
 #. translators: %d: number of tables
-#: src/Plugin.php:133
+#: src/Plugin.php:135
 #, php-format
 msgid "%d selected"
 msgstr ""
 
-#: src/Plugin.php:134
+#: src/Plugin.php:136
 msgid "Delete the undo data for this run? You will no longer be able to undo it."
 msgstr ""
 
-#: src/Plugin.php:135
+#: src/Plugin.php:137
 msgid "A run is in progress. If you leave, you can resume it later."
 msgstr ""
 

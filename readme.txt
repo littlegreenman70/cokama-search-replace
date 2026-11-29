@@ -93,3 +93,5 @@ No. It makes no external HTTP requests and collects no analytics.
 
 = 1.2.19 =
 Initial release.
+
+More free plugins and help from iWorks: https://iworks.ie/wp-tools/
