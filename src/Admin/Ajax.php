@@ -10,6 +10,7 @@ namespace IWorksIE\SearchReplace\Admin;
 use IWorksIE\SearchReplace\Database\Runs;
 use IWorksIE\SearchReplace\Database\Tables;
 use IWorksIE\SearchReplace\Jobs\SearchReplaceJob;
+use IWorksIE\SearchReplace\Support\Exclusions;
 use IWorksIE\SearchReplace\Support\Pending;
 use IWorksIE\SearchReplace\Support\RunConfig;
 use IWorksIE\SearchReplace\Vendor\IWorksIE\Core\Core;
@@ -115,6 +116,27 @@ final class Ajax {
 			if ( empty( $preview['totals']['cells'] ) ) {
 				wp_send_json_error( array( 'messages' => array( __( 'The preview found nothing to change.', 'iworksie-search-replace' ) ) ), 400 );
 			}
+			$raw_exclude = isset( $_POST['exclude'] ) && is_array( $_POST['exclude'] ) ? wp_unslash( $_POST['exclude'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each item is sanitised below.
+			$items       = array();
+			foreach ( $raw_exclude as $row ) {
+				if ( ! is_array( $row ) ) {
+					continue;
+				}
+				$items[] = array(
+					'table'  => isset( $row['table'] ) ? sanitize_text_field( (string) $row['table'] ) : '',
+					'column' => isset( $row['column'] ) ? sanitize_text_field( (string) $row['column'] ) : '',
+					'key'    => isset( $row['key'] ) ? sanitize_text_field( (string) $row['key'] ) : '',
+				);
+			}
+			$checked = Exclusions::validate( $items, isset( $preview['samples'] ) ? (array) $preview['samples'] : array() );
+			if ( ! empty( $checked['rejected'] ) ) {
+				wp_send_json_error( array( 'messages' => array( __( 'That exclusion list does not match this preview. Refresh the preview and try again.', 'iworksie-search-replace' ) ) ), 400 );
+			}
+			$shown  = isset( $preview['samples'] ) ? count( (array) $preview['samples'] ) : 0;
+			$hidden = max( 0, (int) $preview['totals']['cells'] - $shown );
+			if ( 0 === $hidden && count( $checked['items'] ) >= $shown ) {
+				wp_send_json_error( array( 'messages' => array( __( 'Every shown change is unticked, so there is nothing to apply.', 'iworksie-search-replace' ) ) ), 400 );
+			}
 			// Apply exactly what was previewed, re-checked against today's table list.
 			$config           = (array) $preview['config'];
 			$config['tables'] = Tables::filter_allowed( (array) $config['tables'] );
@@ -126,6 +148,7 @@ final class Ajax {
 					'mode'       => SearchReplaceJob::MODE_APPLY,
 					'config'     => $config,
 					'preview_id' => $preview_id,
+					'exclusions' => $checked['items'],
 				),
 				get_current_user_id()
 			);

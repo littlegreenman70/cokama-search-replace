@@ -66,6 +66,38 @@
 		return [strings.failed];
 	}
 
+	function sampleTicks() {
+		return $all('.iwiesr-samples input[type="checkbox"][data-iwiesr-sample-tick]');
+	}
+
+	function updateSampleTicks() {
+		var boxes = sampleTicks();
+		var shown = boxes.length;
+		var ticked = boxes.filter(function (box) {
+			return box.checked;
+		}).length;
+		var apply = $('[data-iwiesr-apply]');
+		var cells = apply ? parseInt(apply.getAttribute('data-iwiesr-cells') || '0', 10) : 0;
+		if (isNaN(cells)) {
+			cells = 0;
+		}
+		var hidden = Math.max(0, cells - shown);
+		var remaining = hidden + ticked;
+		var count = $('[data-iwiesr-tick-count]');
+		if (count && strings.ticked) {
+			count.textContent = strings.ticked.replace('%1$s', String(ticked)).replace('%2$s', String(shown));
+		}
+		if (apply) {
+			if (!running) {
+				apply.disabled = remaining === 0;
+			}
+			var tpl = remaining === 1 ? strings.applyOne : strings.applyMany;
+			if (tpl) {
+				apply.textContent = tpl.replace('%s', String(remaining));
+			}
+		}
+	}
+
 	function setBusy(busy) {
 		running = busy;
 		$all('[data-iwiesr-preview], [data-iwiesr-apply], [data-iwiesr-undo], [data-iwiesr-discard], [data-iwiesr-delete-run], [data-iwiesr-resume], [data-iwiesr-stop]').forEach(function (el) {
@@ -79,6 +111,9 @@
 		if (cancel) {
 			cancel.hidden = !busy;
 			cancel.disabled = false;
+		}
+		if (!busy) {
+			updateSampleTicks();
 		}
 	}
 
@@ -248,9 +283,45 @@
 
 		$all('[data-iwiesr-apply]').forEach(function (btn) {
 			btn.addEventListener('click', function () {
-				prepare({ what: 'apply', preview_id: btn.getAttribute('data-iwiesr-apply') });
+				var body = new FormData();
+				body.append('what', 'apply');
+				body.append('preview_id', btn.getAttribute('data-iwiesr-apply') || '');
+				var i = 0;
+				sampleTicks().forEach(function (box) {
+					if (!box.checked) {
+						body.append('exclude[' + i + '][table]', box.getAttribute('data-iwiesr-exclude-table') || '');
+						body.append('exclude[' + i + '][column]', box.getAttribute('data-iwiesr-exclude-column') || '');
+						body.append('exclude[' + i + '][key]', box.getAttribute('data-iwiesr-exclude-key') || '');
+						i += 1;
+					}
+				});
+				prepare(body);
 			});
 		});
+
+		$all('[data-iwiesr-tick-all]').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				sampleTicks().forEach(function (box) {
+					box.checked = true;
+				});
+				updateSampleTicks();
+			});
+		});
+		$all('[data-iwiesr-untick-all]').forEach(function (btn) {
+			btn.addEventListener('click', function () {
+				sampleTicks().forEach(function (box) {
+					box.checked = false;
+				});
+				updateSampleTicks();
+			});
+		});
+		document.addEventListener('change', function (e) {
+			var target = e.target;
+			if (target instanceof Element && target.matches('[data-iwiesr-sample-tick]')) {
+				updateSampleTicks();
+			}
+		});
+		updateSampleTicks();
 
 		document.addEventListener('click', function (e) {
 			var target = e.target;

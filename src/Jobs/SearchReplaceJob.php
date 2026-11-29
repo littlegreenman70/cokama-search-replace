@@ -13,6 +13,7 @@ use IWorksIE\SearchReplace\Database\Tables;
 use IWorksIE\SearchReplace\Engine\Matcher;
 use IWorksIE\SearchReplace\Engine\Snippet;
 use IWorksIE\SearchReplace\Engine\ValueReplacer;
+use IWorksIE\SearchReplace\Support\Exclusions;
 use IWorksIE\SearchReplace\Support\Pending;
 use IWorksIE\SearchReplace\Support\RunConfig;
 use IWorksIE\SearchReplace\Vendor\IWorksIE\Core\Jobs\Job;
@@ -80,19 +81,20 @@ final class SearchReplaceJob implements Job {
 		}
 
 		$state = array(
-			'mode'     => (string) $pending['mode'],
-			'config'   => $config,
-			'tables'   => array_values( array_intersect( (array) $config['tables'], array_keys( $est ) ) ),
-			'ti'       => 0,
-			'cursor'   => null,
-			'range'    => null,
-			'est'      => $est,
-			'stats'    => array(),
-			'samples'  => array(),
-			'skips'    => array(),
-			'progress' => 0,
-			'message'  => __( 'Starting…', 'iworksie-search-replace' ),
-			'preview'  => isset( $pending['preview_id'] ) ? (string) $pending['preview_id'] : '',
+			'mode'       => (string) $pending['mode'],
+			'config'     => $config,
+			'tables'     => array_values( array_intersect( (array) $config['tables'], array_keys( $est ) ) ),
+			'ti'         => 0,
+			'cursor'     => null,
+			'range'      => null,
+			'est'        => $est,
+			'stats'      => array(),
+			'samples'    => array(),
+			'skips'      => array(),
+			'exclusions' => isset( $pending['exclusions'] ) && is_array( $pending['exclusions'] ) ? $pending['exclusions'] : array(),
+			'progress'   => 0,
+			'message'    => __( 'Starting…', 'iworksie-search-replace' ),
+			'preview'    => isset( $pending['preview_id'] ) ? (string) $pending['preview_id'] : '',
 		);
 
 		if ( self::MODE_APPLY === $state['mode'] ) {
@@ -320,6 +322,15 @@ final class SearchReplaceJob implements Job {
 				}
 
 				if ( $apply ) {
+					$exclusions = isset( $state['exclusions'] ) && is_array( $state['exclusions'] ) ? $state['exclusions'] : array();
+					foreach ( $changed as $col => $c ) {
+						if ( Exclusions::contains( $exclusions, $table, (string) $col, $key ) ) {
+							unset( $changed[ $col ] );
+						}
+					}
+					if ( empty( $changed ) ) {
+						continue;
+					}
 					if ( ! $this->write( (string) $state['run_id'], $table, $key, $changed ) ) {
 						++$state['stats'][ $table ]['failed'];
 						continue;
@@ -338,6 +349,7 @@ final class SearchReplaceJob implements Job {
 								'table'   => $table,
 								'column'  => (string) $col,
 								'key'     => Snippet::clean( implode( ', ', array_map( 'strval', $key ) ) ),
+								'row_key' => $key,
 								'count'   => (int) $c[2],
 								'snippet' => $snippet,
 							);

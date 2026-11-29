@@ -126,6 +126,24 @@
 	color: #50575e;
 }
 
+.iwiesr-samples-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 8px;
+}
+
+.iwiesr-samples-count {
+	color: #50575e;
+}
+
+.iwiesr-samples-hidden {
+	flex: 1 1 100%;
+	color: #50575e;
+	font-size: 13px;
+}
+
 .iwiesr-samples {
 	margin: 0;
 	padding: 0;
@@ -143,6 +161,15 @@
 	margin: 0 0 6px;
 	color: #50575e;
 	font-size: 12px;
+}
+
+.iwiesr-sample__meta label {
+	cursor: pointer;
+}
+
+.iwiesr-sample__tick {
+	margin-right: 6px;
+	vertical-align: middle;
 }
 
 .iwiesr-sample__diff {

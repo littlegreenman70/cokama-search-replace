@@ -84,6 +84,7 @@ No. It makes no external HTTP requests and collects no analytics.
 
 = 1.2.19 =
 
+* Untick individual changes in the preview to leave them alone.
 * Previewed short-search confirmation stays ticked when the form reloads, so the exact preview can be applied without re-ticking it.
 * Version set to 1.2.19 for wordpress.org submission.
 * Use singular/plural forms for run and undo result notices.
@@ -92,6 +93,6 @@ No. It makes no external HTTP requests and collects no analytics.
 == Upgrade Notice ==
 
 = 1.2.19 =
-Initial release.
+Untick individual changes in the preview to leave them alone. Short-search confirmation stays ticked after preview. Version 1.2.19 for wordpress.org.
 
 More free plugins and help from iWorks: https://iworks.ie/wp-tools/

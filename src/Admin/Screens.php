@@ -464,10 +464,48 @@ final class Screens {
 				)
 			) . '</p>';
 		}
+
+		$shown = count( $samples );
+		echo '<div class="iwiesr-samples-toolbar">';
+		echo '<button type="button" class="button button-small" data-iwiesr-tick-all>' . esc_html__( 'Tick all', 'iworksie-search-replace' ) . '</button> ';
+		echo '<button type="button" class="button button-small" data-iwiesr-untick-all>' . esc_html__( 'Untick all', 'iworksie-search-replace' ) . '</button> ';
+		echo '<span class="iwiesr-samples-count" data-iwiesr-tick-count aria-live="polite">' . esc_html(
+			sprintf(
+				/* translators: 1: ticked shown rows, 2: shown rows */
+				__( '%1$s of %2$s shown changes ticked', 'iworksie-search-replace' ),
+				number_format_i18n( $shown ),
+				number_format_i18n( $shown )
+			)
+		) . '</span>';
+		if ( $shown < (int) $t['cells'] ) {
+			echo ' <span class="iwiesr-samples-hidden">' . esc_html__( 'Changes not shown in this list will still be made. To leave one alone, narrow your search or untick it here.', 'iworksie-search-replace' ) . '</span>';
+		}
+		echo '</div>';
+
 		echo '<ol class="iwiesr-samples">';
-		foreach ( $samples as $s ) {
+		foreach ( $samples as $i => $s ) {
+			$row_key      = isset( $s['row_key'] ) && is_array( $s['row_key'] ) ? $s['row_key'] : array();
+			$row_key_json = wp_json_encode( $row_key );
+			if ( ! is_string( $row_key_json ) ) {
+				$row_key_json = '{}';
+			}
+			$tick_id = 'iwiesr-tick-' . (int) $i;
+			$label   = sprintf(
+				/* translators: 1: table name, 2: column name, 3: row id */
+				__( 'Change %1$s · %2$s · row %3$s', 'iworksie-search-replace' ),
+				(string) $s['table'],
+				(string) $s['column'],
+				(string) $s['key']
+			);
 			echo '<li class="iwiesr-sample">';
-			echo '<p class="iwiesr-sample__meta"><code>' . esc_html( (string) $s['table'] ) . '</code> · <code>' . esc_html( (string) $s['column'] ) . '</code> · ';
+			echo '<p class="iwiesr-sample__meta">';
+			echo '<label for="' . esc_attr( $tick_id ) . '">';
+			echo '<input type="checkbox" class="iwiesr-sample__tick" id="' . esc_attr( $tick_id ) . '" value="1" checked="checked" data-iwiesr-sample-tick';
+			echo ' data-iwiesr-exclude-table="' . esc_attr( (string) $s['table'] ) . '"';
+			echo ' data-iwiesr-exclude-column="' . esc_attr( (string) $s['column'] ) . '"';
+			echo ' data-iwiesr-exclude-key="' . esc_attr( $row_key_json ) . '">';
+			echo '<span class="screen-reader-text">' . esc_html( $label ) . '</span>';
+			echo '<code>' . esc_html( (string) $s['table'] ) . '</code> · <code>' . esc_html( (string) $s['column'] ) . '</code> · ';
 			echo esc_html(
 				sprintf(
 					/* translators: %s: row id */
@@ -484,7 +522,7 @@ final class Screens {
 					)
 				);
 			}
-			echo '</p>';
+			echo '</label></p>';
 			echo '<div class="iwiesr-sample__diff">';
 			echo '<div class="iwiesr-sample__side iwiesr-sample__side--before"><span class="iwiesr-sample__label">' . esc_html__( 'Before', 'iworksie-search-replace' ) . '</span><code>' . self::segments_html( (array) $s['snippet'], false ) . '</code></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- segments_html escapes.
 			echo '<div class="iwiesr-sample__side iwiesr-sample__side--after"><span class="iwiesr-sample__label">' . esc_html__( 'After', 'iworksie-search-replace' ) . '</span><code>' . self::segments_html( (array) $s['snippet'], true ) . '</code></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- segments_html escapes.
@@ -493,7 +531,7 @@ final class Screens {
 		echo '</ol>';
 
 		echo '<div class="iwiesr-apply">';
-		echo '<p><button type="button" class="button button-primary button-hero" data-iwiesr-apply="' . esc_attr( (string) $preview['id'] ) . '"' . disabled( $running, true, false ) . '>';
+		echo '<p><button type="button" class="button button-primary button-hero" data-iwiesr-apply="' . esc_attr( (string) $preview['id'] ) . '" data-iwiesr-cells="' . esc_attr( (string) (int) $t['cells'] ) . '" data-iwiesr-shown="' . esc_attr( (string) $shown ) . '"' . disabled( $running, true, false ) . '>';
 		echo esc_html(
 			sprintf(
 				/* translators: %s: number of values */

@@ -69,17 +69,17 @@ final class Plugin {
 
 		$this->core = Core::boot(
 			array(
-				'plugin_file' => IWIESR_FILE,
-				'slug'        => 'iworksie-search-replace',
-				'prefix'      => 'iwiesr',
-				'name'        => __( 'Search & Replace', 'iworksie-search-replace' ),
-				'version'     => IWIESR_VERSION,
-				'text_domain' => 'iworksie-search-replace',
-				'capability'  => self::capability(),
-				'wporg_url'   => 'https://wordpress.org/plugins/iworksie-search-replace/',
-				'description' => __( 'Search and replace across your database with a free row-by-row preview and one-click undo.', 'iworksie-search-replace' ),
-				'icon'        => 'dashicons-search',
-				'tagline'     => __( 'See every change before it happens, and undo any run with one click.', 'iworksie-search-replace' ),
+				'plugin_file'   => IWIESR_FILE,
+				'slug'          => 'iworksie-search-replace',
+				'prefix'        => 'iwiesr',
+				'name'          => __( 'Search & Replace', 'iworksie-search-replace' ),
+				'version'       => IWIESR_VERSION,
+				'text_domain'   => 'iworksie-search-replace',
+				'capability'    => self::capability(),
+				'wporg_url'     => 'https://wordpress.org/plugins/iworksie-search-replace/',
+				'description'   => __( 'Search and replace across your database with a free row-by-row preview and one-click undo.', 'iworksie-search-replace' ),
+				'icon'          => 'dashicons-search',
+				'tagline'       => __( 'See every change before it happens, and undo any run with one click.', 'iworksie-search-replace' ),
 				'site_page_url' => 'https://iworks.ie/wp-tools/search-replace/',
 				'service_line'  => __( 'Changing your domain? iWorks can manage the whole move, redirects and all →', 'iworksie-search-replace' ),
 			)
@@ -133,6 +133,12 @@ final class Plugin {
 					'stopped'      => __( 'Stopped.', 'iworksie-search-replace' ),
 					/* translators: %d: number of tables */
 					'selected'     => __( '%d selected', 'iworksie-search-replace' ),
+					/* translators: 1: ticked shown rows, 2: shown rows */
+					'ticked'       => __( '%1$s of %2$s shown changes ticked', 'iworksie-search-replace' ),
+					/* translators: %s: number of values */
+					'applyOne'     => __( 'Apply changes to %s value', 'iworksie-search-replace' ),
+					/* translators: %s: number of values */
+					'applyMany'    => __( 'Apply changes to %s values', 'iworksie-search-replace' ),
 					'confirmDel'   => __( 'Delete the undo data for this run? You will no longer be able to undo it.', 'iworksie-search-replace' ),
 					'leaveWarning' => __( 'A run is in progress. If you leave, you can resume it later.', 'iworksie-search-replace' ),
 				),

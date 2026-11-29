@@ -102,6 +102,88 @@ final class AjaxTest extends WP_Ajax_UnitTestCase {
 		$this->assertFalse( $r['success'] );
 	}
 
+	public function test_forged_exclude_is_rejected() {
+		global $wpdb;
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		update_option(
+			SearchReplaceJob::PREVIEW_OPTION,
+			array(
+				'id'      => 'abc123',
+				'config'  => array( 'tables' => array( $wpdb->posts ) ),
+				'totals'  => array( 'cells' => 1 ),
+				'samples' => array(
+					array(
+						'table'   => $wpdb->posts,
+						'column'  => 'post_content',
+						'key'     => '1',
+						'row_key' => array( 'ID' => '1' ),
+					),
+				),
+			)
+		);
+		$_POST = array(
+			'nonce'      => wp_create_nonce( Ajax::NONCE ),
+			'what'       => 'apply',
+			'preview_id' => 'abc123',
+			'exclude'    => array(
+				array(
+					'table'  => $wpdb->posts,
+					'column' => 'post_content',
+					'key'    => wp_json_encode( array( 'ID' => '99999' ) ),
+				),
+			),
+		);
+		$r     = $this->call( 'iwiesr_prepare' );
+		$this->assertFalse( $r['success'] );
+		$this->assertFalse( get_option( Pending::OPTION ) );
+	}
+
+	public function test_valid_exclude_is_stored_on_apply() {
+		global $wpdb;
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		update_option(
+			SearchReplaceJob::PREVIEW_OPTION,
+			array(
+				'id'      => 'abc123',
+				'config'  => array( 'tables' => array( $wpdb->posts ) ),
+				'totals'  => array( 'cells' => 2 ),
+				'samples' => array(
+					array(
+						'table'   => $wpdb->posts,
+						'column'  => 'post_content',
+						'key'     => '1',
+						'row_key' => array( 'ID' => '1' ),
+					),
+					array(
+						'table'   => $wpdb->posts,
+						'column'  => 'post_content',
+						'key'     => '2',
+						'row_key' => array( 'ID' => '2' ),
+					),
+				),
+			)
+		);
+		$_POST = array(
+			'nonce'      => wp_create_nonce( Ajax::NONCE ),
+			'what'       => 'apply',
+			'preview_id' => 'abc123',
+			'exclude'    => array(
+				array(
+					'table'  => $wpdb->posts,
+					'column' => 'post_content',
+					'key'    => wp_json_encode( array( 'ID' => '1' ) ),
+				),
+			),
+		);
+		$r     = $this->call( 'iwiesr_prepare' );
+		$this->assertTrue( $r['success'] );
+		$pending = get_option( Pending::OPTION );
+		$this->assertCount( 1, $pending['exclusions'] );
+		$this->assertSame( $wpdb->posts, $pending['exclusions'][0]['table'] );
+		$this->assertSame( 'post_content', $pending['exclusions'][0]['column'] );
+		$this->assertSame( array( 'ID' => '1' ), $pending['exclusions'][0]['key'] );
+	}
+
 	public function test_validation_errors_are_returned() {
 		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
 		$_POST = array(

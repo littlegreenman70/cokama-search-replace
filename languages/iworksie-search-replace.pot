@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-29T16:13:29+00:00\n"
+"POT-Creation-Date: 2026-11-29T16:43:23+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: iworksie-search-replace\n"
@@ -55,35 +55,43 @@ msgstr ""
 msgid "iWorks.ie Search & Replace could not load its shared tools library."
 msgstr ""
 
-#: src/Admin/Ajax.php:53
+#: src/Admin/Ajax.php:54
 msgid "Sorry, you are not allowed to do that."
 msgstr ""
 
-#: src/Admin/Ajax.php:77
+#: src/Admin/Ajax.php:78
 msgid "Another run is still in progress. Resume or stop it first."
 msgstr ""
 
-#: src/Admin/Ajax.php:113
+#: src/Admin/Ajax.php:114
 msgid "This preview is out of date. Run the preview again, then apply."
 msgstr ""
 
-#: src/Admin/Ajax.php:116
+#: src/Admin/Ajax.php:117
 msgid "The preview found nothing to change."
 msgstr ""
 
-#: src/Admin/Ajax.php:122
+#: src/Admin/Ajax.php:133
+msgid "That exclusion list does not match this preview. Refresh the preview and try again."
+msgstr ""
+
+#: src/Admin/Ajax.php:138
+msgid "Every shown change is unticked, so there is nothing to apply."
+msgstr ""
+
+#: src/Admin/Ajax.php:144
 msgid "The tables in this preview no longer exist."
 msgstr ""
 
-#: src/Admin/Ajax.php:140
+#: src/Admin/Ajax.php:163
 msgid "There is nothing left to undo for this run."
 msgstr ""
 
-#: src/Admin/Ajax.php:174
+#: src/Admin/Ajax.php:197
 msgid "Wait for the current run to finish first."
 msgstr ""
 
-#: src/Admin/Ajax.php:179
+#: src/Admin/Ajax.php:202
 msgid "That run no longer exists."
 msgstr ""
 
@@ -354,7 +362,7 @@ msgid "Rows"
 msgstr ""
 
 #: src/Admin/Screens.php:447
-#: src/Admin/Screens.php:564
+#: src/Admin/Screens.php:602
 msgid "Values"
 msgstr ""
 
@@ -372,180 +380,206 @@ msgstr ""
 msgid "Showing the first %1$s of %2$s changed values. The counts above include all of them."
 msgstr ""
 
+#: src/Admin/Screens.php:470
+msgid "Tick all"
+msgstr ""
+
+#: src/Admin/Screens.php:471
+msgid "Untick all"
+msgstr ""
+
+#. translators: 1: ticked shown rows, 2: shown rows
+#: src/Admin/Screens.php:475
+#: src/Plugin.php:137
+#, php-format
+msgid "%1$s of %2$s shown changes ticked"
+msgstr ""
+
+#: src/Admin/Screens.php:481
+msgid "Changes not shown in this list will still be made. To leave one alone, narrow your search or untick it here."
+msgstr ""
+
+#. translators: 1: table name, 2: column name, 3: row id
+#: src/Admin/Screens.php:495
+#, php-format
+msgid "Change %1$s · %2$s · row %3$s"
+msgstr ""
+
 #. translators: %s: row id
-#: src/Admin/Screens.php:474
+#: src/Admin/Screens.php:512
 #, php-format
 msgid "row %s"
 msgstr ""
 
 #. translators: %s: number of matches
-#: src/Admin/Screens.php:482
+#: src/Admin/Screens.php:520
 #, php-format
 msgid "%s matches"
 msgstr ""
 
-#: src/Admin/Screens.php:489
+#: src/Admin/Screens.php:527
 msgid "Before"
 msgstr ""
 
-#: src/Admin/Screens.php:490
+#: src/Admin/Screens.php:528
 msgid "After"
 msgstr ""
 
 #. translators: %s: number of values
-#: src/Admin/Screens.php:500
+#: src/Admin/Screens.php:538
+#: src/Plugin.php:139
 #, php-format
 msgid "Apply changes to %s value"
 msgid_plural "Apply changes to %s values"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/Screens.php:504
+#: src/Admin/Screens.php:542
 msgid "Discard preview"
 msgstr ""
 
-#: src/Admin/Screens.php:505
+#: src/Admin/Screens.php:543
 msgid "Before anything is written, the original of every changed value is saved, so you can undo this run from History & undo. A full database backup is still a good idea before large changes."
 msgstr ""
 
 #. translators: %s: number of values
-#: src/Admin/Screens.php:523
+#: src/Admin/Screens.php:561
 #, php-format
 msgid "%s values hold serialized PHP data in a format this plugin could not read safely, so they were left unchanged."
 msgstr ""
 
 #. translators: %s: number of values
-#: src/Admin/Screens.php:525
+#: src/Admin/Screens.php:563
 #, php-format
 msgid "%s serialized values would not have been readable after the change, so they were left unchanged."
 msgstr ""
 
 #. translators: %s: number of values
-#: src/Admin/Screens.php:527
+#: src/Admin/Screens.php:565
 #, php-format
 msgid "%s values were too large or complex for the regular expression and were left unchanged."
 msgstr ""
 
-#: src/Admin/Screens.php:549
+#: src/Admin/Screens.php:587
 msgid "Applied runs"
 msgstr ""
 
 #. translators: %d: number of runs
-#: src/Admin/Screens.php:553
+#: src/Admin/Screens.php:591
 #, php-format
 msgid "The last %d run keeps its undo data. Older runs are removed automatically."
 msgid_plural "The last %d runs keep their undo data. Older runs are removed automatically."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Admin/Screens.php:559
+#: src/Admin/Screens.php:597
 msgid "No changes applied yet. Runs you apply will appear here with an Undo button."
 msgstr ""
 
-#: src/Admin/Screens.php:564
+#: src/Admin/Screens.php:602
 msgid "When"
 msgstr ""
 
-#: src/Admin/Screens.php:564
+#: src/Admin/Screens.php:602
 msgid "Change"
 msgstr ""
 
-#: src/Admin/Screens.php:564
+#: src/Admin/Screens.php:602
 msgid "Status"
 msgstr ""
 
-#: src/Admin/Screens.php:564
+#: src/Admin/Screens.php:602
 msgid "Undo data"
 msgstr ""
 
-#: src/Admin/Screens.php:564
+#: src/Admin/Screens.php:602
 msgid "Actions"
 msgstr ""
 
-#: src/Admin/Screens.php:580
+#: src/Admin/Screens.php:618
 msgid "domain"
 msgstr ""
 
-#: src/Admin/Screens.php:588
+#: src/Admin/Screens.php:626
 msgid "Undo"
 msgstr ""
 
-#: src/Admin/Screens.php:590
+#: src/Admin/Screens.php:628
 msgid "Delete undo data"
 msgstr ""
 
-#: src/Admin/Screens.php:594
+#: src/Admin/Screens.php:632
 msgid "Undo puts back the original value of every cell this run changed. If a value was edited again since, it is left as it is now, so newer work is never overwritten. When undoing several runs, undo the newest first."
 msgstr ""
 
-#: src/Admin/Screens.php:609
+#: src/Admin/Screens.php:647
 msgid "Applied"
 msgstr ""
 
-#: src/Admin/Screens.php:611
+#: src/Admin/Screens.php:649
 msgid "Undone"
 msgstr ""
 
 #. translators: %s: number of values
-#: src/Admin/Screens.php:615
+#: src/Admin/Screens.php:653
 #, php-format
 msgid "Partly undone: %s values had changed again and were left as they are"
 msgstr ""
 
-#: src/Admin/Screens.php:619
+#: src/Admin/Screens.php:657
 msgid "In progress"
 msgstr ""
 
-#: src/Admin/Screens.php:619
+#: src/Admin/Screens.php:657
 msgid "Stopped part-way (changes so far can be undone)"
 msgstr ""
 
-#: src/Admin/Screens.php:633
+#: src/Admin/Screens.php:671
 msgid "Skipped: this table has no primary key, so changes could not be undone safely."
 msgstr ""
 
-#: src/Admin/Screens.php:635
+#: src/Admin/Screens.php:673
 msgid "Skipped: the table could not be read."
 msgstr ""
 
-#: src/Admin/Screens.php:637
+#: src/Admin/Screens.php:675
 msgid "Stopped: the database returned an error while reading this table."
 msgstr ""
 
-#: src/Admin/Screens.php:674
+#: src/Admin/Screens.php:712
 msgid "removed"
 msgstr ""
 
-#: src/Jobs/SearchReplaceJob.php:53
+#: src/Jobs/SearchReplaceJob.php:54
 msgid "This request expired. Please try again."
 msgstr ""
 
-#: src/Jobs/SearchReplaceJob.php:70
+#: src/Jobs/SearchReplaceJob.php:71
 msgid "Starting undo…"
 msgstr ""
 
-#: src/Jobs/SearchReplaceJob.php:94
+#: src/Jobs/SearchReplaceJob.php:96
 msgid "Starting…"
 msgstr ""
 
 #. translators: 1: values processed, 2: total values
-#: src/Jobs/SearchReplaceJob.php:569
+#: src/Jobs/SearchReplaceJob.php:581
 #, php-format
 msgid "Restoring original values: %1$s of %2$s…"
 msgstr ""
 
-#: src/Jobs/SearchReplaceJob.php:632
+#: src/Jobs/SearchReplaceJob.php:644
 msgid "Finished."
 msgstr ""
 
 #. translators: 1: table name, 2: table number, 3: number of tables
-#: src/Jobs/SearchReplaceJob.php:637
+#: src/Jobs/SearchReplaceJob.php:649
 #, php-format
 msgid "Changing %1$s (table %2$d of %3$d)…"
 msgstr ""
 
 #. translators: 1: table name, 2: table number, 3: number of tables
-#: src/Jobs/SearchReplaceJob.php:639
+#: src/Jobs/SearchReplaceJob.php:651
 #, php-format
 msgid "Checking %1$s (table %2$d of %3$d)…"
 msgstr ""
@@ -586,11 +620,17 @@ msgstr ""
 msgid "%d selected"
 msgstr ""
 
-#: src/Plugin.php:136
+#. translators: %s: number of values
+#: src/Plugin.php:141
+#, php-format
+msgid "Apply changes to %s values"
+msgstr ""
+
+#: src/Plugin.php:142
 msgid "Delete the undo data for this run? You will no longer be able to undo it."
 msgstr ""
 
-#: src/Plugin.php:137
+#: src/Plugin.php:143
 msgid "A run is in progress. If you leave, you can resume it later."
 msgstr ""
 

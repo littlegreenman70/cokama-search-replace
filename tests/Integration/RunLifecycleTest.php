@@ -274,6 +274,58 @@ final class RunLifecycleTest extends WP_UnitTestCase {
 		$this->assertSame( 'expired', $state['error'] );
 	}
 
+	public function test_apply_skips_excluded_row_and_writes_no_undo() {
+		$keep_id   = self::factory()->post->create( array( 'post_content' => 'iwiesr_excl keep this' ) );
+		$change_id = self::factory()->post->create( array( 'post_content' => 'iwiesr_excl change this' ) );
+		$config    = $this->config(
+			array(
+				'mode'    => 'plain',
+				'search'  => 'iwiesr_excl',
+				'replace' => 'changed',
+			)
+		);
+
+		$this->run_job(
+			array(
+				'mode'   => SearchReplaceJob::MODE_PREVIEW,
+				'config' => $config,
+			)
+		);
+		$preview = get_option( SearchReplaceJob::PREVIEW_OPTION );
+		$this->assertIsArray( $preview );
+		$exclude = null;
+		foreach ( (array) $preview['samples'] as $sample ) {
+			if ( 'post_content' === $sample['column'] && isset( $sample['row_key']['ID'] ) && (int) $sample['row_key']['ID'] === (int) $keep_id ) {
+				$exclude = $sample;
+				break;
+			}
+		}
+		$this->assertNotNull( $exclude, 'preview listed the row to leave alone' );
+
+		$result = $this->run_job(
+			array(
+				'mode'       => SearchReplaceJob::MODE_APPLY,
+				'config'     => $config,
+				'exclusions' => array(
+					array(
+						'table'  => $exclude['table'],
+						'column' => $exclude['column'],
+						'key'    => $exclude['row_key'],
+					),
+				),
+			)
+		);
+
+		$this->assertSame( 'iwiesr_excl keep this', get_post_field( 'post_content', $keep_id, 'raw' ) );
+		$this->assertSame( 'changed change this', get_post_field( 'post_content', $change_id, 'raw' ) );
+		$this->assertSame( 1, $result['totals']['cells'] );
+		$this->assertSame( 1, BackupStore::stats( $result['run_id'] )['rows'] );
+		foreach ( BackupStore::batch( $result['run_id'], 0, 50 ) as $row ) {
+			$key = json_decode( (string) $row['row_key'], true );
+			$this->assertFalse( 'post_content' === $row['column_name'] && is_array( $key ) && (int) $key['ID'] === (int) $keep_id );
+		}
+	}
+
 	public function test_prune_keeps_last_runs() {
 		add_filter(
 			'iwiesr_keep_runs',
