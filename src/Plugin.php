@@ -80,7 +80,7 @@ final class Plugin {
 				'description'   => __( 'Search and replace across your database with a free row-by-row preview and one-click undo.', 'cokama-search-replace' ),
 				'icon'          => 'dashicons-search',
 				'tagline'       => __( 'See every change before it happens, and undo any run with one click.', 'cokama-search-replace' ),
-				'site_page_url' => 'https://iworks.ie/wp-tools/search-replace/',
+				'site_page_url' => 'https://cokama.com/tools/search-replace/',
 				'service_line'  => __( 'Changing your domain? iWorks Ireland can manage the whole move, redirects and all →', 'cokama-search-replace' ),
 			)
 		);

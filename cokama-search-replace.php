@@ -1,13 +1,13 @@
 <?php
 /**
  * Plugin Name:       Cokama Search & Replace
- * Plugin URI:        https://iworks.ie/wp-tools/search-replace/
+ * Plugin URI:        https://cokama.com/tools/search-replace/
  * Description:       Search and replace across your database with a free row-by-row preview, a Change domain preset, serialized-safe editing and one-click undo.
  * Version:           1.2.20
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            iWorks Ireland
- * Author URI:        https://iworks.ie/
+ * Author URI:        https://cokama.com/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       cokama-search-replace

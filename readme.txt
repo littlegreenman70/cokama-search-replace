@@ -39,7 +39,7 @@ Most search and replace plugins show you a count and ask you to trust them, then
 
 Privacy: this plugin makes no external requests and collects no data.
 
-Need a custom plugin? iWorks Ireland builds them: https://www.iworks.ie
+Need a custom plugin? iWorks Ireland builds them: https://cokama.com/contact-us
 
 == Installation ==
 
@@ -84,6 +84,7 @@ No. It makes no external HTTP requests and collects no analytics.
 
 = 1.2.20 =
 * Renamed to Cokama Search & Replace. Improved file path handling and output escaping.
+* Plugin links now point to cokama.com.
 
 = 1.2.19 =
 
@@ -96,9 +97,9 @@ No. It makes no external HTTP requests and collects no analytics.
 == Upgrade Notice ==
 
 = 1.2.20 =
-Renamed to Cokama Search & Replace. Improved file path handling and output escaping.
+Renamed to Cokama Search & Replace. Improved file path handling and output escaping. Plugin links now point to cokama.com.
 
 = 1.2.19 =
 Untick individual changes in the preview to leave them alone. Short-search confirmation stays ticked after preview. Version 1.2.19 for wordpress.org.
 
-More free plugins and help from iWorks Ireland: https://iworks.ie/wp-tools/
+More free plugins and help from iWorks Ireland: https://cokama.com/tools/
