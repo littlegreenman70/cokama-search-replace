@@ -135,12 +135,20 @@ fi
 
 IP="$(docker inspect -f "{{(index .NetworkSettings.Networks \"$NET\").IPAddress}}" "$WP")"
 C=(curl -sS --resolve "localhost:80:$IP" -b "$WORK/jar" -c "$WORK/jar")
-"${C[@]}" -o /dev/null http://localhost/wp-login.php
-"${C[@]}" -o /dev/null -d "log=smokeadmin&pwd=smoke-pass-123&testcookie=1&redirect_to=http%3A%2F%2Flocalhost%2Fwp-admin%2F" http://localhost/wp-login.php
 docker exec "$WP" rm -f /var/www/html/.maintenance
 wp option delete auto_updater.lock >/dev/null 2>&1 || true
+for _ in $(seq 1 30); do
+	if [ "$("${C[@]}" -o /dev/null -w '%{http_code}' http://localhost/wp-login.php || true)" = "200" ]; then
+		break
+	fi
+	sleep 1
+done
+"${C[@]}" -o /dev/null http://localhost/wp-login.php
+"${C[@]}" -o /dev/null -d "log=smokeadmin&pwd=smoke-pass-123&testcookie=1&rememberme=forever&wp-submit=Log+In&redirect_to=http%3A%2F%2Flocalhost%2Fwp-admin%2F" http://localhost/wp-login.php
+dash="$("${C[@]}" -o /dev/null -w '%{http_code}' -L http://localhost/wp-admin/)"
+if [ "$dash" = "200" ]; then pass "wp-admin dashboard HTTP 200"; else fail "wp-admin dashboard HTTP $dash"; fi
 
-code="$("${C[@]}" -o "$WORK/page.html" -w '%{http_code}' 'http://localhost/wp-admin/admin.php?page=cokama-search-replace')"
+code="$("${C[@]}" -o "$WORK/page.html" -w '%{http_code}' -L 'http://localhost/wp-admin/admin.php?page=cokama-search-replace')"
 if [ "$code" = "200" ] && grep -q "Search" "$WORK/page.html"; then
 	pass "renders search-replace screen"
 else
