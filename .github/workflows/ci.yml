@@ -251,3 +251,36 @@ jobs:
             exit 1
           fi
           echo "All shipped PHP files parse on PHP 7.4."
+
+  smoke-custom-layout:
+    name: Smoke custom layout (PHP ${{ matrix.php }})
+    needs: plugin-check
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: '7.4', wp: '6.5.15' }
+          - { php: '8.4', wp: 'image' }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download built plugin
+        uses: actions/download-artifact@v4
+        with:
+          name: cokama-search-replace-build
+          path: build/cokama-search-replace
+
+      - name: Fetch WP-CLI and WordPress
+        run: |
+          curl -sSL -o bin/wp-cli.phar https://github.com/wp-cli/wp-cli/releases/download/v2.12.0/wp-cli-2.12.0.phar
+          if [ "${{ matrix.wp }}" != "image" ]; then
+            mkdir -p /tmp/wp
+            curl -sSL "https://wordpress.org/wordpress-${{ matrix.wp }}.tar.gz" | tar xz -C /tmp/wp --strip-components=1
+          fi
+
+      - name: Smoke custom layout
+        run: |
+          core=""
+          if [ "${{ matrix.wp }}" != "image" ]; then core=/tmp/wp; fi
+          bash bin/smoke-custom-layout.sh "wordpress:php${{ matrix.php }}-apache" build/cokama-search-replace "$core"
