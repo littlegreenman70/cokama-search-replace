@@ -1,0 +1,271 @@
+/* Cokama Search & Replace: plugin-specific styles on top of iwt-core.css. */
+
+.cokama-sr-card {
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	padding: 16px 20px;
+	margin: 0 0 16px;
+	max-width: 960px;
+}
+
+.cokama-sr-card__title {
+	margin: 0 0 12px;
+	font-size: 1.15em;
+}
+
+.cokama-sr-field {
+	margin: 0 0 14px;
+}
+
+.cokama-sr-field > label:not(.cokama-sr-radio),
+.cokama-sr-field > legend {
+	display: block;
+	font-weight: 600;
+	margin-bottom: 4px;
+}
+
+.cokama-sr-field .description {
+	display: block;
+	margin-top: 4px;
+}
+
+.cokama-sr-radio {
+	display: block;
+	margin: 6px 0;
+}
+
+.cokama-sr-field .cokama-sr-radio .description {
+	margin: 2px 0 0 24px;
+}
+
+.cokama-sr-short {
+	background: #fcf9e8;
+	border-left: 4px solid #dba617;
+	padding: 8px 12px;
+}
+
+.cokama-sr-advanced summary {
+	cursor: pointer;
+	font-weight: 600;
+}
+
+.cokama-sr-covers ul {
+	list-style: disc;
+	margin-left: 20px;
+}
+
+.cokama-sr-picker {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 2px 16px;
+	max-height: 320px;
+	overflow: auto;
+	border: 1px solid #dcdcde;
+	padding: 8px;
+	border-radius: 4px;
+}
+
+.cokama-sr-picker__item {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 2px 0;
+	min-width: 0;
+}
+
+.cokama-sr-picker__name {
+	font-family: Consolas, Monaco, monospace;
+	font-size: 12px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.cokama-sr-picker__size {
+	color: #646970;
+	font-size: 12px;
+	white-space: nowrap;
+}
+
+.cokama-sr-picker__count {
+	color: #646970;
+	margin-left: 8px;
+}
+
+.cokama-sr-submit .description {
+	margin-left: 8px;
+}
+
+.cokama-sr-runner {
+	max-width: 960px;
+	margin: 0 0 16px;
+}
+
+.cokama-sr-errors {
+	max-width: 960px;
+}
+
+.cokama-sr-preview__when {
+	font-weight: 400;
+	color: #646970;
+	font-size: 0.85em;
+	margin-left: 6px;
+}
+
+.cokama-sr-preview__summary {
+	font-size: 1.1em;
+	font-weight: 600;
+}
+
+.cokama-sr-skips {
+	list-style: disc;
+	margin-left: 20px;
+	color: #50575e;
+}
+
+.cokama-sr-samples-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 0 0 8px;
+}
+
+.cokama-sr-samples-count {
+	color: #50575e;
+}
+
+.cokama-sr-samples-hidden {
+	flex: 1 1 100%;
+	color: #50575e;
+	font-size: 13px;
+}
+
+.cokama-sr-samples {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: cokama_sr;
+}
+
+.cokama-sr-sample {
+	border-top: 1px solid #dcdcde;
+	padding: 10px 0;
+	margin: 0;
+}
+
+.cokama-sr-sample__meta {
+	margin: 0 0 6px;
+	color: #50575e;
+	font-size: 12px;
+}
+
+.cokama-sr-sample__meta label {
+	cursor: pointer;
+}
+
+.cokama-sr-sample__tick {
+	margin-right: 6px;
+	vertical-align: middle;
+}
+
+.cokama-sr-sample__diff {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+}
+
+.cokama-sr-sample__side {
+	border-radius: 3px;
+	padding: 6px 8px;
+	min-width: 0;
+}
+
+.cokama-sr-sample__side code {
+	display: block;
+	background: transparent;
+	padding: 0;
+	white-space: pre-wrap;
+	word-break: break-all;
+	font-size: 12px;
+}
+
+.cokama-sr-sample__side--before {
+	background: #fcf0f1;
+}
+
+.cokama-sr-sample__side--before mark {
+	background: #f7c5c9;
+	color: #8a2424;
+	text-decoration: line-through;
+}
+
+.cokama-sr-sample__side--after {
+	background: #edfaef;
+}
+
+.cokama-sr-sample__side--after mark {
+	background: #b8e6bf;
+	color: #00450c;
+}
+
+.cokama-sr-sample__label {
+	display: block;
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: #50575e;
+	margin-bottom: 2px;
+}
+
+.cokama-sr-removed {
+	opacity: 0.7;
+}
+
+.cokama-sr-ellipsis {
+	color: #8c8f94;
+}
+
+.cokama-sr-apply {
+	border-top: 1px solid #dcdcde;
+	margin-top: 12px;
+	padding-top: 12px;
+}
+
+.cokama-sr-history__actions {
+	white-space: nowrap;
+}
+
+.cokama-sr-history__actions .button {
+	margin-right: 8px;
+}
+
+.cokama-sr-history__actions .button-link {
+	vertical-align: middle;
+}
+
+.cokama-sr-history code {
+	word-break: break-all;
+}
+
+@media screen and (max-width: 782px) {
+	.cokama-sr-sample__diff {
+		grid-template-columns: 1fr;
+	}
+
+	.cokama-sr-submit .description {
+		display: block;
+		margin: 8px 0 0;
+	}
+}
+
+/* WordPress button styles set display, which would override the hidden attribute. */
+.cokama-sr-runner [hidden],
+.cokama-sr-form [hidden],
+[data-cokama-sr-runner][hidden],
+[data-cokama-sr-errors][hidden] {
+	display: none !important;
+}
