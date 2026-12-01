@@ -32,6 +32,15 @@ if ( 0 !== $pot_code ) {
 	fwrite( STDERR, "Warning: wp i18n make-pot failed (code {$pot_code}); continuing build.\n" );
 }
 
+foreach ( glob( $root . '/languages/*.pot' ) as $pot_file ) {
+	$contents = file_get_contents( $pot_file );
+	if ( false !== $contents ) {
+		$contents = str_replace( 'plugin/iworksie-', 'plugin/cokama-', $contents );
+		file_put_contents( $pot_file, $contents );
+	}
+}
+
+
 $distignore = array();
 $ignore_file = $root . '/.distignore';
 if ( is_readable( $ignore_file ) ) {

@@ -31,4 +31,13 @@ foreach ( array( 'css', 'js' ) as $type ) {
 	}
 }
 
+
+$core_pkg = $cwd . '/' . $target . '/cokama/tools-core';
+foreach ( array( 'CHANGELOG.md', 'README.md' ) as $doc ) {
+	$file = $core_pkg . '/' . $doc;
+	if ( is_file( $file ) ) {
+		unlink( $file );
+	}
+}
+
 echo "Copied core assets to {$dst}\n";
