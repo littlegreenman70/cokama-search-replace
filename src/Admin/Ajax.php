@@ -2,25 +2,25 @@
 /**
  * AJAX endpoints: validate a request before the job starts, discard a preview, delete a backup.
  *
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
-namespace IWorksIE\SearchReplace\Admin;
+namespace Cokama\SearchReplace\Admin;
 
-use IWorksIE\SearchReplace\Database\Runs;
-use IWorksIE\SearchReplace\Database\Tables;
-use IWorksIE\SearchReplace\Jobs\SearchReplaceJob;
-use IWorksIE\SearchReplace\Support\Exclusions;
-use IWorksIE\SearchReplace\Support\Pending;
-use IWorksIE\SearchReplace\Support\RunConfig;
-use IWorksIE\SearchReplace\Vendor\IWorksIE\Core\Core;
+use Cokama\SearchReplace\Database\Runs;
+use Cokama\SearchReplace\Database\Tables;
+use Cokama\SearchReplace\Jobs\SearchReplaceJob;
+use Cokama\SearchReplace\Support\Exclusions;
+use Cokama\SearchReplace\Support\Pending;
+use Cokama\SearchReplace\Support\RunConfig;
+use Cokama\SearchReplace\Vendor\Cokama\Core\Core;
 
 /**
  * Plugin AJAX handlers. Every handler checks a nonce and the capability.
  */
 final class Ajax {
 
-	const NONCE = 'iwiesr_admin';
+	const NONCE = 'cokama_sr_admin';
 
 	/**
 	 * @var Core
@@ -38,9 +38,9 @@ final class Ajax {
 	 * @return void
 	 */
 	public function hooks() {
-		add_action( 'wp_ajax_iwiesr_prepare', array( $this, 'prepare' ) );
-		add_action( 'wp_ajax_iwiesr_discard', array( $this, 'discard' ) );
-		add_action( 'wp_ajax_iwiesr_delete_run', array( $this, 'delete_run' ) );
+		add_action( 'wp_ajax_cokama_sr_prepare', array( $this, 'prepare' ) );
+		add_action( 'wp_ajax_cokama_sr_discard', array( $this, 'discard' ) );
+		add_action( 'wp_ajax_cokama_sr_delete_run', array( $this, 'delete_run' ) );
 	}
 
 	/**
@@ -51,7 +51,7 @@ final class Ajax {
 	private function guard() {
 		check_ajax_referer( self::NONCE, 'nonce' );
 		if ( ! current_user_can( (string) $this->core->config( 'capability' ) ) ) {
-			wp_send_json_error( array( 'messages' => array( __( 'Sorry, you are not allowed to do that.', 'iworksie-search-replace' ) ) ), 403 );
+			wp_send_json_error( array( 'messages' => array( __( 'Sorry, you are not allowed to do that.', 'cokama-search-replace' ) ) ), 403 );
 		}
 	}
 
@@ -75,7 +75,7 @@ final class Ajax {
 		$this->guard();
 
 		if ( $this->job_running() ) {
-			wp_send_json_error( array( 'messages' => array( __( 'Another run is still in progress. Resume or stop it first.', 'iworksie-search-replace' ) ) ), 409 );
+			wp_send_json_error( array( 'messages' => array( __( 'Another run is still in progress. Resume or stop it first.', 'cokama-search-replace' ) ) ), 409 );
 		}
 
 		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified in guard().
@@ -111,10 +111,10 @@ final class Ajax {
 			$preview_id = isset( $_POST['preview_id'] ) ? sanitize_key( wp_unslash( $_POST['preview_id'] ) ) : '';
 			$preview    = get_option( SearchReplaceJob::PREVIEW_OPTION, null );
 			if ( ! is_array( $preview ) || '' === $preview_id || ! hash_equals( (string) $preview['id'], $preview_id ) ) {
-				wp_send_json_error( array( 'messages' => array( __( 'This preview is out of date. Run the preview again, then apply.', 'iworksie-search-replace' ) ) ), 409 );
+				wp_send_json_error( array( 'messages' => array( __( 'This preview is out of date. Run the preview again, then apply.', 'cokama-search-replace' ) ) ), 409 );
 			}
 			if ( empty( $preview['totals']['cells'] ) ) {
-				wp_send_json_error( array( 'messages' => array( __( 'The preview found nothing to change.', 'iworksie-search-replace' ) ) ), 400 );
+				wp_send_json_error( array( 'messages' => array( __( 'The preview found nothing to change.', 'cokama-search-replace' ) ) ), 400 );
 			}
 			$raw_exclude = isset( $_POST['exclude'] ) && is_array( $_POST['exclude'] ) ? wp_unslash( $_POST['exclude'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each item is sanitised below.
 			$items       = array();
@@ -130,18 +130,18 @@ final class Ajax {
 			}
 			$checked = Exclusions::validate( $items, isset( $preview['samples'] ) ? (array) $preview['samples'] : array() );
 			if ( ! empty( $checked['rejected'] ) ) {
-				wp_send_json_error( array( 'messages' => array( __( 'That exclusion list does not match this preview. Refresh the preview and try again.', 'iworksie-search-replace' ) ) ), 400 );
+				wp_send_json_error( array( 'messages' => array( __( 'That exclusion list does not match this preview. Refresh the preview and try again.', 'cokama-search-replace' ) ) ), 400 );
 			}
 			$shown  = isset( $preview['samples'] ) ? count( (array) $preview['samples'] ) : 0;
 			$hidden = max( 0, (int) $preview['totals']['cells'] - $shown );
 			if ( 0 === $hidden && count( $checked['items'] ) >= $shown ) {
-				wp_send_json_error( array( 'messages' => array( __( 'Every shown change is unticked, so there is nothing to apply.', 'iworksie-search-replace' ) ) ), 400 );
+				wp_send_json_error( array( 'messages' => array( __( 'Every shown change is unticked, so there is nothing to apply.', 'cokama-search-replace' ) ) ), 400 );
 			}
 			// Apply exactly what was previewed, re-checked against today's table list.
 			$config           = (array) $preview['config'];
 			$config['tables'] = Tables::filter_allowed( (array) $config['tables'] );
 			if ( empty( $config['tables'] ) ) {
-				wp_send_json_error( array( 'messages' => array( __( 'The tables in this preview no longer exist.', 'iworksie-search-replace' ) ) ), 400 );
+				wp_send_json_error( array( 'messages' => array( __( 'The tables in this preview no longer exist.', 'cokama-search-replace' ) ) ), 400 );
 			}
 			$token = Pending::put(
 				array(
@@ -160,7 +160,7 @@ final class Ajax {
 			$run_id = isset( $_POST['run_id'] ) ? sanitize_key( wp_unslash( $_POST['run_id'] ) ) : '';
 			$run    = Runs::get( $run_id );
 			if ( null === $run || Runs::STATUS_UNDONE === $run['status'] ) {
-				wp_send_json_error( array( 'messages' => array( __( 'There is nothing left to undo for this run.', 'iworksie-search-replace' ) ) ), 400 );
+				wp_send_json_error( array( 'messages' => array( __( 'There is nothing left to undo for this run.', 'cokama-search-replace' ) ) ), 400 );
 			}
 			$token = Pending::put(
 				array(
@@ -194,12 +194,12 @@ final class Ajax {
 	public function delete_run() {
 		$this->guard();
 		if ( $this->job_running() ) {
-			wp_send_json_error( array( 'messages' => array( __( 'Wait for the current run to finish first.', 'iworksie-search-replace' ) ) ), 409 );
+			wp_send_json_error( array( 'messages' => array( __( 'Wait for the current run to finish first.', 'cokama-search-replace' ) ) ), 409 );
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in guard().
 		$run_id = isset( $_POST['run_id'] ) ? sanitize_key( wp_unslash( $_POST['run_id'] ) ) : '';
 		if ( null === Runs::get( $run_id ) ) {
-			wp_send_json_error( array( 'messages' => array( __( 'That run no longer exists.', 'iworksie-search-replace' ) ) ), 404 );
+			wp_send_json_error( array( 'messages' => array( __( 'That run no longer exists.', 'cokama-search-replace' ) ) ), 404 );
 		}
 		Runs::delete( $run_id );
 		wp_send_json_success();

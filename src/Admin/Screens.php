@@ -2,20 +2,20 @@
 /**
  * Admin screens: Search & Replace, Change domain, History.
  *
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
-namespace IWorksIE\SearchReplace\Admin;
+namespace Cokama\SearchReplace\Admin;
 
-use IWorksIE\SearchReplace\Database\BackupStore;
-use IWorksIE\SearchReplace\Database\Runs;
-use IWorksIE\SearchReplace\Database\Tables;
-use IWorksIE\SearchReplace\Engine\Matcher;
-use IWorksIE\SearchReplace\Jobs\SearchReplaceJob;
-use IWorksIE\SearchReplace\Support\RunConfig;
-use IWorksIE\SearchReplace\Vendor\IWorksIE\Core\Core;
-use IWorksIE\SearchReplace\Vendor\IWorksIE\Core\Strings;
-use IWorksIE\SearchReplace\Vendor\IWorksIE\Core\UI;
+use Cokama\SearchReplace\Database\BackupStore;
+use Cokama\SearchReplace\Database\Runs;
+use Cokama\SearchReplace\Database\Tables;
+use Cokama\SearchReplace\Engine\Matcher;
+use Cokama\SearchReplace\Jobs\SearchReplaceJob;
+use Cokama\SearchReplace\Support\RunConfig;
+use Cokama\SearchReplace\Vendor\Cokama\Core\Core;
+use Cokama\SearchReplace\Vendor\Cokama\Core\Strings;
+use Cokama\SearchReplace\Vendor\Cokama\Core\UI;
 
 /**
  * Server-rendered screens. All output is escaped.
@@ -48,13 +48,13 @@ final class Screens {
 	 */
 	public function render() {
 		if ( ! current_user_can( (string) $this->core->config( 'capability' ) ) ) {
-			wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'iworksie-search-replace' ) );
+			wp_die( esc_html__( 'Sorry, you are not allowed to access this page.', 'cokama-search-replace' ) );
 		}
 
 		$tabs = array(
-			'replace' => __( 'Search & replace', 'iworksie-search-replace' ),
-			'domain'  => __( 'Change domain', 'iworksie-search-replace' ),
-			'history' => __( 'History & undo', 'iworksie-search-replace' ),
+			'replace' => __( 'Search & replace', 'cokama-search-replace' ),
+			'domain'  => __( 'Change domain', 'cokama-search-replace' ),
+			'history' => __( 'History & undo', 'cokama-search-replace' ),
 		);
 
 		$this->core->page()->render(
@@ -103,13 +103,13 @@ final class Screens {
 					'Done. Changed %1$s value in %2$s rows across %3$s tables. The original values are saved, so you can undo this from History & undo.',
 					'Done. Changed %1$s values in %2$s rows across %3$s tables. The original values are saved, so you can undo this from History & undo.',
 					(int) $t['cells'],
-					'iworksie-search-replace'
+					'cokama-search-replace'
 				),
 				number_format_i18n( (int) $t['cells'] ),
 				number_format_i18n( (int) $t['rows'] ),
 				number_format_i18n( (int) $t['tables'] )
 			);
-			echo '<div class="notice notice-success iwiesr-flash"><p>' . esc_html( $msg ) . '</p>';
+			echo '<div class="notice notice-success cokama-sr-flash"><p>' . esc_html( $msg ) . '</p>';
 			if ( ! empty( $t['failed'] ) ) {
 				echo '<p>' . esc_html(
 					sprintf(
@@ -118,13 +118,13 @@ final class Screens {
 							'%s row could not be written (the database refused the new value) and was left unchanged.',
 							'%s rows could not be written (the database refused the new value) and were left unchanged.',
 							(int) $t['failed'],
-							'iworksie-search-replace'
+							'cokama-search-replace'
 						),
 						number_format_i18n( (int) $t['failed'] )
 					)
 				) . '</p>';
 			}
-			echo '<p><button type="button" class="button" data-iwiesr-undo="' . esc_attr( (string) $flash['run_id'] ) . '">' . esc_html__( 'Undo this run', 'iworksie-search-replace' ) . '</button></p>';
+			echo '<p><button type="button" class="button" data-cokama-sr-undo="' . esc_attr( (string) $flash['run_id'] ) . '">' . esc_html__( 'Undo this run', 'cokama-search-replace' ) . '</button></p>';
 			echo '</div>';
 			return;
 		}
@@ -136,12 +136,12 @@ final class Screens {
 					'Undo finished. Restored %s original value.',
 					'Undo finished. Restored %s original values.',
 					(int) $flash['restored'],
-					'iworksie-search-replace'
+					'cokama-search-replace'
 				),
 				number_format_i18n( (int) $flash['restored'] )
 			);
 			$type = ( (int) $flash['conflicts'] > 0 || (int) $flash['failed'] > 0 ) ? 'warning' : 'success';
-			echo '<div class="notice notice-' . esc_attr( $type ) . ' iwiesr-flash"><p>' . esc_html( $msg ) . '</p>';
+			echo '<div class="notice notice-' . esc_attr( $type ) . ' cokama-sr-flash"><p>' . esc_html( $msg ) . '</p>';
 			if ( (int) $flash['conflicts'] > 0 ) {
 				echo '<p>' . esc_html(
 					sprintf(
@@ -150,7 +150,7 @@ final class Screens {
 							'%s value was edited again after this run (or its row was deleted), so it was left as it is now. Its original is still saved in History & undo.',
 							'%s values were edited again after this run (or their row was deleted), so they were left as they are now. Their originals are still saved in History & undo.',
 							(int) $flash['conflicts'],
-							'iworksie-search-replace'
+							'cokama-search-replace'
 						),
 						number_format_i18n( (int) $flash['conflicts'] )
 					)
@@ -164,7 +164,7 @@ final class Screens {
 							'%s value could not be restored by the database.',
 							'%s values could not be restored by the database.',
 							(int) $flash['failed'],
-							'iworksie-search-replace'
+							'cokama-search-replace'
 						),
 						number_format_i18n( (int) $flash['failed'] )
 					)
@@ -181,23 +181,23 @@ final class Screens {
 	 * @return void
 	 */
 	private function render_running( $running ) {
-		echo '<div class="iwiesr-runner" data-iwiesr-runner' . ( $running ? '' : ' hidden' ) . '>';
+		echo '<div class="cokama-sr-runner" data-cokama-sr-runner' . ( $running ? '' : ' hidden' ) . '>';
 		if ( $running ) {
 			$state = $this->core->jobs()->load_state( SearchReplaceJob::ID );
 			$mode  = is_array( $state ) && isset( $state['mode'] ) ? (string) $state['mode'] : '';
-			$label = __( 'A run was interrupted before it finished.', 'iworksie-search-replace' );
+			$label = __( 'A run was interrupted before it finished.', 'cokama-search-replace' );
 			if ( SearchReplaceJob::MODE_APPLY === $mode ) {
-				$label = __( 'Changes were being applied when this run was interrupted. Everything changed so far is backed up. Resume to finish, or stop and undo it from History & undo.', 'iworksie-search-replace' );
+				$label = __( 'Changes were being applied when this run was interrupted. Everything changed so far is backed up. Resume to finish, or stop and undo it from History & undo.', 'cokama-search-replace' );
 			} elseif ( SearchReplaceJob::MODE_UNDO === $mode ) {
-				$label = __( 'An undo was interrupted. Resume to finish restoring the original values.', 'iworksie-search-replace' );
+				$label = __( 'An undo was interrupted. Resume to finish restoring the original values.', 'cokama-search-replace' );
 			} elseif ( SearchReplaceJob::MODE_PREVIEW === $mode ) {
-				$label = __( 'A preview was interrupted. Resume it or stop it to start a new one.', 'iworksie-search-replace' );
+				$label = __( 'A preview was interrupted. Resume it or stop it to start a new one.', 'cokama-search-replace' );
 			}
 			echo '<div class="notice notice-warning inline"><p>' . esc_html( $label ) . '</p>';
-			echo '<p><button type="button" class="button button-primary" data-iwiesr-resume>' . esc_html( Strings::get( 'resume' ) ) . '</button> ';
-			echo '<button type="button" class="button" data-iwiesr-stop>' . esc_html__( 'Stop', 'iworksie-search-replace' ) . '</button></p></div>';
+			echo '<p><button type="button" class="button button-primary" data-cokama-sr-resume>' . esc_html( Strings::get( 'resume' ) ) . '</button> ';
+			echo '<button type="button" class="button" data-cokama-sr-stop>' . esc_html__( 'Stop', 'cokama-search-replace' ) . '</button></p></div>';
 		}
-		$progress_html = UI::progress( 'iwiesr-progress' );
+		$progress_html = UI::progress( 'cokama-sr-progress' );
 		if ( $running ) {
 			$state = $this->core->jobs()->load_state( SearchReplaceJob::ID );
 			$pct   = is_array( $state ) && isset( $state['progress'] ) ? max( 0, min( 100, (int) $state['progress'] ) ) : 0;
@@ -208,10 +208,10 @@ final class Screens {
 				$progress_html
 			);
 		}
-		echo $progress_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- UI::progress escapes; $pct is an int.
-		echo '<p class="iwiesr-runner__cancel"><button type="button" class="button" data-iwiesr-cancel hidden>' . esc_html( Strings::get( 'cancel' ) ) . '</button></p>';
+		echo wp_kses( $progress_html, UI::allowed_html() );
+		echo '<p class="cokama-sr-runner__cancel"><button type="button" class="button" data-cokama-sr-cancel hidden>' . esc_html( Strings::get( 'cancel' ) ) . '</button></p>';
 		echo '</div>';
-		echo '<div class="iwiesr-errors" data-iwiesr-errors role="alert" hidden></div>';
+		echo '<div class="cokama-sr-errors" data-cokama-sr-errors role="alert" hidden></div>';
 	}
 
 	/**
@@ -244,31 +244,31 @@ final class Screens {
 		$regex   = isset( $c['mode'] ) && Matcher::MODE_REGEX === $c['mode'];
 		$short   = ! empty( $c['short'] );
 
-		echo '<form class="iwiesr-form" data-iwiesr-form novalidate>';
-		echo '<input type="hidden" name="mode" value="plain" data-iwiesr-mode>';
-		echo '<div class="iwiesr-card">';
-		echo '<h2 class="iwiesr-card__title">' . esc_html__( 'What to change', 'iworksie-search-replace' ) . '</h2>';
+		echo '<form class="cokama-sr-form" data-cokama-sr-form novalidate>';
+		echo '<input type="hidden" name="mode" value="plain" data-cokama-sr-mode>';
+		echo '<div class="cokama-sr-card">';
+		echo '<h2 class="cokama-sr-card__title">' . esc_html__( 'What to change', 'cokama-search-replace' ) . '</h2>';
 
-		echo '<p class="iwiesr-field"><label for="iwiesr-search">' . esc_html__( 'Search for', 'iworksie-search-replace' ) . '</label>';
-		echo '<input type="text" class="large-text code" id="iwiesr-search" name="search" value="' . esc_attr( $search ) . '" autocomplete="off" spellcheck="false" required></p>';
+		echo '<p class="cokama-sr-field"><label for="cokama-sr-search">' . esc_html__( 'Search for', 'cokama-search-replace' ) . '</label>';
+		echo '<input type="text" class="large-text code" id="cokama-sr-search" name="search" value="' . esc_attr( $search ) . '" autocomplete="off" spellcheck="false" required></p>';
 
-		echo '<p class="iwiesr-field"><label for="iwiesr-replace">' . esc_html__( 'Replace with', 'iworksie-search-replace' ) . '</label>';
-		echo '<input type="text" class="large-text code" id="iwiesr-replace" name="replace" value="' . esc_attr( $replace ) . '" autocomplete="off" spellcheck="false">';
-		echo '<span class="description">' . esc_html__( 'Leave empty to delete the matched text.', 'iworksie-search-replace' ) . '</span></p>';
+		echo '<p class="cokama-sr-field"><label for="cokama-sr-replace">' . esc_html__( 'Replace with', 'cokama-search-replace' ) . '</label>';
+		echo '<input type="text" class="large-text code" id="cokama-sr-replace" name="replace" value="' . esc_attr( $replace ) . '" autocomplete="off" spellcheck="false">';
+		echo '<span class="description">' . esc_html__( 'Leave empty to delete the matched text.', 'cokama-search-replace' ) . '</span></p>';
 
-		echo '<p class="iwiesr-short" data-iwiesr-short hidden><label><input type="checkbox" name="confirm_short" value="1"' . checked( $short, true, false ) . '> ';
-		echo esc_html__( 'I understand: very short searches can match inside other words (for example "cat" inside "category").', 'iworksie-search-replace' ) . '</label></p>';
+		echo '<p class="cokama-sr-short" data-cokama-sr-short hidden><label><input type="checkbox" name="confirm_short" value="1"' . checked( $short, true, false ) . '> ';
+		echo esc_html__( 'I understand: very short searches can match inside other words (for example "cat" inside "category").', 'cokama-search-replace' ) . '</label></p>';
 
-		echo '<fieldset class="iwiesr-field"><legend>' . esc_html__( 'Upper and lower case', 'iworksie-search-replace' ) . '</legend>';
-		echo '<label class="iwiesr-radio"><input type="radio" name="case" value="exact"' . checked( ! $ignore, true, false ) . '> ';
-		echo '<strong>' . esc_html__( 'Match exactly', 'iworksie-search-replace' ) . '</strong> <span class="description">' . esc_html__( 'Searching "Apple" finds "Apple" only, not "apple" or "APPLE".', 'iworksie-search-replace' ) . '</span></label>';
-		echo '<label class="iwiesr-radio"><input type="radio" name="case" value="ignore"' . checked( $ignore, true, false ) . '> ';
-		echo '<strong>' . esc_html__( 'Ignore case', 'iworksie-search-replace' ) . '</strong> <span class="description">' . esc_html__( 'Searching "Apple" also finds "apple" and "APPLE", and replaces them all with exactly what you typed above.', 'iworksie-search-replace' ) . '</span></label>';
+		echo '<fieldset class="cokama-sr-field"><legend>' . esc_html__( 'Upper and lower case', 'cokama-search-replace' ) . '</legend>';
+		echo '<label class="cokama-sr-radio"><input type="radio" name="case" value="exact"' . checked( ! $ignore, true, false ) . '> ';
+		echo '<strong>' . esc_html__( 'Match exactly', 'cokama-search-replace' ) . '</strong> <span class="description">' . esc_html__( 'Searching "Apple" finds "Apple" only, not "apple" or "APPLE".', 'cokama-search-replace' ) . '</span></label>';
+		echo '<label class="cokama-sr-radio"><input type="radio" name="case" value="ignore"' . checked( $ignore, true, false ) . '> ';
+		echo '<strong>' . esc_html__( 'Ignore case', 'cokama-search-replace' ) . '</strong> <span class="description">' . esc_html__( 'Searching "Apple" also finds "apple" and "APPLE", and replaces them all with exactly what you typed above.', 'cokama-search-replace' ) . '</span></label>';
 		echo '</fieldset>';
 
-		echo '<details class="iwiesr-advanced"' . ( $regex ? ' open' : '' ) . '><summary>' . esc_html__( 'Advanced', 'iworksie-search-replace' ) . '</summary>';
-		echo '<p><label><input type="checkbox" value="1" data-iwiesr-regex' . checked( $regex, true, false ) . '> ' . esc_html__( 'Treat the search as a regular expression', 'iworksie-search-replace' ) . '</label></p>';
-		echo '<p class="description">' . esc_html__( 'For developers. Type the pattern without delimiters, e.g. colou?r or (\d{4})-(\d{2}). Use $1, $2 in the replacement to reuse captured groups. Off by default: with it off, every character is matched literally.', 'iworksie-search-replace' ) . '</p>';
+		echo '<details class="cokama-sr-advanced"' . ( $regex ? ' open' : '' ) . '><summary>' . esc_html__( 'Advanced', 'cokama-search-replace' ) . '</summary>';
+		echo '<p><label><input type="checkbox" value="1" data-cokama-sr-regex' . checked( $regex, true, false ) . '> ' . esc_html__( 'Treat the search as a regular expression', 'cokama-search-replace' ) . '</label></p>';
+		echo '<p class="description">' . esc_html__( 'For developers. Type the pattern without delimiters, e.g. colou?r or (\d{4})-(\d{2}). Use $1, $2 in the replacement to reuse captured groups. Off by default: with it off, every character is matched literally.', 'cokama-search-replace' ) . '</p>';
 		echo '</details>';
 		echo '</div>';
 
@@ -294,28 +294,28 @@ final class Screens {
 		$new     = isset( $c['new_url'] ) ? (string) $c['new_url'] : untrailingslashit( home_url() );
 		$www     = null === $preview || ! empty( $c['www'] );
 
-		echo '<form class="iwiesr-form" data-iwiesr-form novalidate>';
+		echo '<form class="cokama-sr-form" data-cokama-sr-form novalidate>';
 		echo '<input type="hidden" name="mode" value="domain">';
-		echo '<div class="iwiesr-card">';
-		echo '<h2 class="iwiesr-card__title">' . esc_html__( 'Move this site to a new address', 'iworksie-search-replace' ) . '</h2>';
-		echo '<p>' . esc_html__( 'Use this after copying a site to a new domain, or moving from http to https. It finds every form the old address is stored in, including the ones a plain search misses.', 'iworksie-search-replace' ) . '</p>';
+		echo '<div class="cokama-sr-card">';
+		echo '<h2 class="cokama-sr-card__title">' . esc_html__( 'Move this site to a new address', 'cokama-search-replace' ) . '</h2>';
+		echo '<p>' . esc_html__( 'Use this after copying a site to a new domain, or moving from http to https. It finds every form the old address is stored in, including the ones a plain search misses.', 'cokama-search-replace' ) . '</p>';
 
-		echo '<p class="iwiesr-field"><label for="iwiesr-old">' . esc_html__( 'Old address', 'iworksie-search-replace' ) . '</label>';
-		echo '<input type="url" class="large-text code" id="iwiesr-old" name="old_url" value="' . esc_attr( $old ) . '" placeholder="https://old-site.com" autocomplete="off" spellcheck="false" required></p>';
+		echo '<p class="cokama-sr-field"><label for="cokama-sr-old">' . esc_html__( 'Old address', 'cokama-search-replace' ) . '</label>';
+		echo '<input type="url" class="large-text code" id="cokama-sr-old" name="old_url" value="' . esc_attr( $old ) . '" placeholder="https://old-site.com" autocomplete="off" spellcheck="false" required></p>';
 
-		echo '<p class="iwiesr-field"><label for="iwiesr-new">' . esc_html__( 'New address', 'iworksie-search-replace' ) . '</label>';
-		echo '<input type="url" class="large-text code" id="iwiesr-new" name="new_url" value="' . esc_attr( $new ) . '" placeholder="https://new-site.com" autocomplete="off" spellcheck="false" required>';
-		echo '<span class="description">' . esc_html__( 'Filled in with this site\'s current address. Include https:// and any sub-folder, with no trailing slash.', 'iworksie-search-replace' ) . '</span></p>';
+		echo '<p class="cokama-sr-field"><label for="cokama-sr-new">' . esc_html__( 'New address', 'cokama-search-replace' ) . '</label>';
+		echo '<input type="url" class="large-text code" id="cokama-sr-new" name="new_url" value="' . esc_attr( $new ) . '" placeholder="https://new-site.com" autocomplete="off" spellcheck="false" required>';
+		echo '<span class="description">' . esc_html__( 'Filled in with this site\'s current address. Include https:// and any sub-folder, with no trailing slash.', 'cokama-search-replace' ) . '</span></p>';
 
-		echo '<p><label><input type="checkbox" name="www" value="1"' . checked( $www, true, false ) . '> ' . esc_html__( 'Also change the www / non-www version of the old address', 'iworksie-search-replace' ) . '</label></p>';
+		echo '<p><label><input type="checkbox" name="www" value="1"' . checked( $www, true, false ) . '> ' . esc_html__( 'Also change the www / non-www version of the old address', 'cokama-search-replace' ) . '</label></p>';
 
-		echo '<div class="iwiesr-covers"><p><strong>' . esc_html__( 'This covers:', 'iworksie-search-replace' ) . '</strong></p><ul>';
-		echo '<li>' . esc_html__( 'http://, https:// and protocol-relative //old-site.com links (all become the new address, so http links are upgraded too)', 'iworksie-search-replace' ) . '</li>';
-		echo '<li>' . esc_html__( 'JSON-escaped links such as https:\/\/old-site.com used by page builders and blocks', 'iworksie-search-replace' ) . '</li>';
+		echo '<div class="cokama-sr-covers"><p><strong>' . esc_html__( 'This covers:', 'cokama-search-replace' ) . '</strong></p><ul>';
+		echo '<li>' . esc_html__( 'http://, https:// and protocol-relative //old-site.com links (all become the new address, so http links are upgraded too)', 'cokama-search-replace' ) . '</li>';
+		echo '<li>' . esc_html__( 'JSON-escaped links such as https:\/\/old-site.com used by page builders and blocks', 'cokama-search-replace' ) . '</li>';
 		/* translators: %s: example of a URL-encoded address */
-		echo '<li>' . esc_html( sprintf( __( 'URL-encoded links such as %s in share buttons and redirects', 'iworksie-search-replace' ), 'https%3A%2F%2Fold-site.com' ) ) . '</li>';
-		echo '<li>' . esc_html__( 'Links inside serialized settings (widgets, theme options), with lengths fixed so nothing breaks', 'iworksie-search-replace' ) . '</li>';
-		echo '</ul><p class="description">' . esc_html__( 'It will not touch look-alike domains: old-site.com.au or old-site.company stay as they are. Plain mentions without http or // (such as email addresses) are not changed; use the Search & replace tab for those.', 'iworksie-search-replace' ) . '</p></div>';
+		echo '<li>' . esc_html( sprintf( __( 'URL-encoded links such as %s in share buttons and redirects', 'cokama-search-replace' ), 'https%3A%2F%2Fold-site.com' ) ) . '</li>';
+		echo '<li>' . esc_html__( 'Links inside serialized settings (widgets, theme options), with lengths fixed so nothing breaks', 'cokama-search-replace' ) . '</li>';
+		echo '</ul><p class="description">' . esc_html__( 'It will not touch look-alike domains: old-site.com.au or old-site.company stay as they are. Plain mentions without http or // (such as email addresses) are not changed; use the Search & replace tab for those.', 'cokama-search-replace' ) . '</p></div>';
 		echo '</div>';
 
 		$this->render_table_picker( $c );
@@ -338,27 +338,27 @@ final class Screens {
 		$selected = ! empty( $config['tables'] ) ? (array) $config['tables'] : Tables::default_selection();
 		$guids    = ! empty( $config['guids'] );
 
-		echo '<div class="iwiesr-card">';
-		echo '<h2 class="iwiesr-card__title">' . esc_html__( 'Where to look', 'iworksie-search-replace' ) . '</h2>';
-		echo '<p class="iwiesr-picker__tools">';
-		echo '<button type="button" class="button button-small" data-iwiesr-pick="core">' . esc_html__( 'WordPress tables', 'iworksie-search-replace' ) . '</button> ';
-		echo '<button type="button" class="button button-small" data-iwiesr-pick="all">' . esc_html__( 'All tables', 'iworksie-search-replace' ) . '</button> ';
-		echo '<button type="button" class="button button-small" data-iwiesr-pick="none">' . esc_html__( 'None', 'iworksie-search-replace' ) . '</button> ';
-		echo '<span class="iwiesr-picker__count" data-iwiesr-pick-count aria-live="polite"></span>';
+		echo '<div class="cokama-sr-card">';
+		echo '<h2 class="cokama-sr-card__title">' . esc_html__( 'Where to look', 'cokama-search-replace' ) . '</h2>';
+		echo '<p class="cokama-sr-picker__tools">';
+		echo '<button type="button" class="button button-small" data-cokama-sr-pick="core">' . esc_html__( 'WordPress tables', 'cokama-search-replace' ) . '</button> ';
+		echo '<button type="button" class="button button-small" data-cokama-sr-pick="all">' . esc_html__( 'All tables', 'cokama-search-replace' ) . '</button> ';
+		echo '<button type="button" class="button button-small" data-cokama-sr-pick="none">' . esc_html__( 'None', 'cokama-search-replace' ) . '</button> ';
+		echo '<span class="cokama-sr-picker__count" data-cokama-sr-pick-count aria-live="polite"></span>';
 		echo '</p>';
-		echo '<fieldset class="iwiesr-picker"><legend class="screen-reader-text">' . esc_html__( 'Tables', 'iworksie-search-replace' ) . '</legend>';
+		echo '<fieldset class="cokama-sr-picker"><legend class="screen-reader-text">' . esc_html__( 'Tables', 'cokama-search-replace' ) . '</legend>';
 		foreach ( $tables as $t ) {
-			$id = 'iwiesr-t-' . md5( $t['name'] );
-			echo '<label class="iwiesr-picker__item" for="' . esc_attr( $id ) . '">';
+			$id = 'cokama-sr-t-' . md5( $t['name'] );
+			echo '<label class="cokama-sr-picker__item" for="' . esc_attr( $id ) . '">';
 			echo '<input type="checkbox" id="' . esc_attr( $id ) . '" name="tables[]" value="' . esc_attr( $t['name'] ) . '"' . ( $t['core'] ? ' data-core="1"' : '' ) . checked( in_array( $t['name'], $selected, true ), true, false ) . '> ';
-			echo '<span class="iwiesr-picker__name">' . esc_html( $t['name'] ) . '</span> ';
-			echo '<span class="iwiesr-picker__size">' . esc_html( size_format( (int) $t['bytes'], 1 ) ? (string) size_format( (int) $t['bytes'], 1 ) : '0 B' ) . '</span>';
+			echo '<span class="cokama-sr-picker__name">' . esc_html( $t['name'] ) . '</span> ';
+			echo '<span class="cokama-sr-picker__size">' . esc_html( size_format( (int) $t['bytes'], 1 ) ? (string) size_format( (int) $t['bytes'], 1 ) : '0 B' ) . '</span>';
 			echo '</label>';
 		}
 		echo '</fieldset>';
-		echo '<p class="iwiesr-picker__note description">' . esc_html__( 'Passwords and this plugin\'s own data are never changed.', 'iworksie-search-replace' ) . '</p>';
-		echo '<p><label><input type="checkbox" name="guids" value="1"' . checked( $guids, true, false ) . '> ' . esc_html__( 'Also change post GUIDs', 'iworksie-search-replace' ) . '</label><br>';
-		echo '<span class="description">' . esc_html__( 'Usually leave this off. GUIDs are permanent IDs that feed readers use to spot new posts; WordPress recommends never changing them on a live site. Turn it on for a brand-new copy that has never been public.', 'iworksie-search-replace' ) . '</span></p>';
+		echo '<p class="cokama-sr-picker__note description">' . esc_html__( 'Passwords and this plugin\'s own data are never changed.', 'cokama-search-replace' ) . '</p>';
+		echo '<p><label><input type="checkbox" name="guids" value="1"' . checked( $guids, true, false ) . '> ' . esc_html__( 'Also change post GUIDs', 'cokama-search-replace' ) . '</label><br>';
+		echo '<span class="description">' . esc_html__( 'Usually leave this off. GUIDs are permanent IDs that feed readers use to spot new posts; WordPress recommends never changing them on a live site. Turn it on for a brand-new copy that has never been public.', 'cokama-search-replace' ) . '</span></p>';
 		echo '</div>';
 	}
 
@@ -369,8 +369,8 @@ final class Screens {
 	 * @return void
 	 */
 	private function render_submit( $running ) {
-		echo '<p class="iwiesr-submit"><button type="submit" class="button button-primary button-hero" data-iwiesr-preview' . disabled( $running, true, false ) . '>' . esc_html__( 'Preview changes', 'iworksie-search-replace' ) . '</button> ';
-		echo '<span class="description">' . esc_html__( 'Nothing is changed yet. You will see every change first.', 'iworksie-search-replace' ) . '</span></p>';
+		echo '<p class="cokama-sr-submit"><button type="submit" class="button button-primary button-hero" data-cokama-sr-preview' . disabled( $running, true, false ) . '>' . esc_html__( 'Preview changes', 'cokama-search-replace' ) . '</button> ';
+		echo '<span class="description">' . esc_html__( 'Nothing is changed yet. You will see every change first.', 'cokama-search-replace' ) . '</span></p>';
 	}
 
 	/**
@@ -385,28 +385,28 @@ final class Screens {
 		$config  = (array) $preview['config'];
 		$samples = (array) $preview['samples'];
 
-		echo '<section class="iwiesr-card iwiesr-preview" id="iwiesr-preview" aria-labelledby="iwiesr-preview-title">';
-		echo '<h2 class="iwiesr-card__title" id="iwiesr-preview-title">' . esc_html__( 'Preview', 'iworksie-search-replace' );
-		echo ' <span class="iwiesr-preview__when">' . esc_html(
+		echo '<section class="cokama-sr-card cokama-sr-preview" id="cokama-sr-preview" aria-labelledby="cokama-sr-preview-title">';
+		echo '<h2 class="cokama-sr-card__title" id="cokama-sr-preview-title">' . esc_html__( 'Preview', 'cokama-search-replace' );
+		echo ' <span class="cokama-sr-preview__when">' . esc_html(
 			sprintf(
 				/* translators: %s: time ago, e.g. "2 mins" */
-				__( '%s ago', 'iworksie-search-replace' ),
+				__( '%s ago', 'cokama-search-replace' ),
 				human_time_diff( (int) $preview['time'], time() )
 			)
 		) . '</span></h2>';
 
 		if ( empty( $t['cells'] ) ) {
-			echo '<p class="iwiesr-preview__none">' . esc_html__( 'No matches found. Nothing would change.', 'iworksie-search-replace' ) . '</p>';
+			echo '<p class="cokama-sr-preview__none">' . esc_html__( 'No matches found. Nothing would change.', 'cokama-search-replace' ) . '</p>';
 			$this->render_skips( $preview );
-			echo '<p><button type="button" class="button" data-iwiesr-discard>' . esc_html__( 'Clear preview', 'iworksie-search-replace' ) . '</button></p>';
+			echo '<p><button type="button" class="button" data-cokama-sr-discard>' . esc_html__( 'Clear preview', 'cokama-search-replace' ) . '</button></p>';
 			echo '</section>';
 			return;
 		}
 
-		echo '<p class="iwiesr-preview__summary">' . esc_html(
+		echo '<p class="cokama-sr-preview__summary">' . esc_html(
 			sprintf(
 				/* translators: 1: matches, 2: values, 3: rows, 4: tables */
-				__( '%1$s matches in %2$s values (%3$s rows) across %4$s tables would change.', 'iworksie-search-replace' ),
+				__( '%1$s matches in %2$s values (%3$s rows) across %4$s tables would change.', 'cokama-search-replace' ),
 				number_format_i18n( (int) $t['matches'] ),
 				number_format_i18n( (int) $t['cells'] ),
 				number_format_i18n( (int) $t['rows'] ),
@@ -415,7 +415,7 @@ final class Screens {
 		) . '</p>';
 
 		if ( self::touches_site_address( $config ) ) {
-			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'This changes your site address. After applying, you will need to log in again at the new address.', 'iworksie-search-replace' ) . '</p></div>';
+			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'This changes your site address. After applying, you will need to log in again at the new address.', 'cokama-search-replace' ) . '</p></div>';
 		}
 
 		$rows = array();
@@ -428,7 +428,7 @@ final class Screens {
 				$note = trim(
 					$note . ' ' . sprintf(
 						/* translators: %s: number of values */
-						_n( '%s value left alone (see below).', '%s values left alone (see below).', (int) $s['skipped'], 'iworksie-search-replace' ),
+						_n( '%s value left alone (see below).', '%s values left alone (see below).', (int) $s['skipped'], 'cokama-search-replace' ),
 						number_format_i18n( (int) $s['skipped'] )
 					)
 				);
@@ -442,23 +442,23 @@ final class Screens {
 		}
 		$table_html = UI::table(
 			array(
-				'table'  => __( 'Table', 'iworksie-search-replace' ),
-				'rows'   => __( 'Rows', 'iworksie-search-replace' ),
-				'values' => __( 'Values', 'iworksie-search-replace' ),
-				'note'   => __( 'Notes', 'iworksie-search-replace' ),
+				'table'  => __( 'Table', 'cokama-search-replace' ),
+				'rows'   => __( 'Rows', 'cokama-search-replace' ),
+				'values' => __( 'Values', 'cokama-search-replace' ),
+				'note'   => __( 'Notes', 'cokama-search-replace' ),
 			),
 			$rows
 		);
-		echo $table_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- UI::table escapes.
+		echo wp_kses( $table_html, UI::allowed_html() );
 
 		$this->render_skips( $preview );
 
-		echo '<h3>' . esc_html__( 'Every change, row by row', 'iworksie-search-replace' ) . '</h3>';
+		echo '<h3>' . esc_html__( 'Every change, row by row', 'cokama-search-replace' ) . '</h3>';
 		if ( count( $samples ) < (int) $t['cells'] ) {
 			echo '<p class="description">' . esc_html(
 				sprintf(
 					/* translators: 1: shown, 2: total */
-					__( 'Showing the first %1$s of %2$s changed values. The counts above include all of them.', 'iworksie-search-replace' ),
+					__( 'Showing the first %1$s of %2$s changed values. The counts above include all of them.', 'cokama-search-replace' ),
 					number_format_i18n( count( $samples ) ),
 					number_format_i18n( (int) $t['cells'] )
 				)
@@ -466,50 +466,50 @@ final class Screens {
 		}
 
 		$shown = count( $samples );
-		echo '<div class="iwiesr-samples-toolbar">';
-		echo '<button type="button" class="button button-small" data-iwiesr-tick-all>' . esc_html__( 'Tick all', 'iworksie-search-replace' ) . '</button> ';
-		echo '<button type="button" class="button button-small" data-iwiesr-untick-all>' . esc_html__( 'Untick all', 'iworksie-search-replace' ) . '</button> ';
-		echo '<span class="iwiesr-samples-count" data-iwiesr-tick-count aria-live="polite">' . esc_html(
+		echo '<div class="cokama-sr-samples-toolbar">';
+		echo '<button type="button" class="button button-small" data-cokama-sr-tick-all>' . esc_html__( 'Tick all', 'cokama-search-replace' ) . '</button> ';
+		echo '<button type="button" class="button button-small" data-cokama-sr-untick-all>' . esc_html__( 'Untick all', 'cokama-search-replace' ) . '</button> ';
+		echo '<span class="cokama-sr-samples-count" data-cokama-sr-tick-count aria-live="polite">' . esc_html(
 			sprintf(
 				/* translators: 1: ticked shown rows, 2: shown rows */
-				__( '%1$s of %2$s shown changes ticked', 'iworksie-search-replace' ),
+				__( '%1$s of %2$s shown changes ticked', 'cokama-search-replace' ),
 				number_format_i18n( $shown ),
 				number_format_i18n( $shown )
 			)
 		) . '</span>';
 		if ( $shown < (int) $t['cells'] ) {
-			echo ' <span class="iwiesr-samples-hidden">' . esc_html__( 'Changes not shown in this list will still be made. To leave one alone, narrow your search or untick it here.', 'iworksie-search-replace' ) . '</span>';
+			echo ' <span class="cokama-sr-samples-hidden">' . esc_html__( 'Changes not shown in this list will still be made. To leave one alone, narrow your search or untick it here.', 'cokama-search-replace' ) . '</span>';
 		}
 		echo '</div>';
 
-		echo '<ol class="iwiesr-samples">';
+		echo '<ol class="cokama-sr-samples">';
 		foreach ( $samples as $i => $s ) {
 			$row_key      = isset( $s['row_key'] ) && is_array( $s['row_key'] ) ? $s['row_key'] : array();
 			$row_key_json = wp_json_encode( $row_key );
 			if ( ! is_string( $row_key_json ) ) {
 				$row_key_json = '{}';
 			}
-			$tick_id = 'iwiesr-tick-' . (int) $i;
+			$tick_id = 'cokama-sr-tick-' . (int) $i;
 			$label   = sprintf(
 				/* translators: 1: table name, 2: column name, 3: row id */
-				__( 'Change %1$s · %2$s · row %3$s', 'iworksie-search-replace' ),
+				__( 'Change %1$s · %2$s · row %3$s', 'cokama-search-replace' ),
 				(string) $s['table'],
 				(string) $s['column'],
 				(string) $s['key']
 			);
-			echo '<li class="iwiesr-sample">';
-			echo '<p class="iwiesr-sample__meta">';
+			echo '<li class="cokama-sr-sample">';
+			echo '<p class="cokama-sr-sample__meta">';
 			echo '<label for="' . esc_attr( $tick_id ) . '">';
-			echo '<input type="checkbox" class="iwiesr-sample__tick" id="' . esc_attr( $tick_id ) . '" value="1" checked="checked" data-iwiesr-sample-tick';
-			echo ' data-iwiesr-exclude-table="' . esc_attr( (string) $s['table'] ) . '"';
-			echo ' data-iwiesr-exclude-column="' . esc_attr( (string) $s['column'] ) . '"';
-			echo ' data-iwiesr-exclude-key="' . esc_attr( $row_key_json ) . '">';
+			echo '<input type="checkbox" class="cokama-sr-sample__tick" id="' . esc_attr( $tick_id ) . '" value="1" checked="checked" data-cokama-sr-sample-tick';
+			echo ' data-cokama-sr-exclude-table="' . esc_attr( (string) $s['table'] ) . '"';
+			echo ' data-cokama-sr-exclude-column="' . esc_attr( (string) $s['column'] ) . '"';
+			echo ' data-cokama-sr-exclude-key="' . esc_attr( $row_key_json ) . '">';
 			echo '<span class="screen-reader-text">' . esc_html( $label ) . '</span>';
 			echo '<code>' . esc_html( (string) $s['table'] ) . '</code> · <code>' . esc_html( (string) $s['column'] ) . '</code> · ';
 			echo esc_html(
 				sprintf(
 					/* translators: %s: row id */
-					__( 'row %s', 'iworksie-search-replace' ),
+					__( 'row %s', 'cokama-search-replace' ),
 					(string) $s['key']
 				)
 			);
@@ -517,30 +517,30 @@ final class Screens {
 				echo ' · ' . esc_html(
 					sprintf(
 						/* translators: %s: number of matches */
-						__( '%s matches', 'iworksie-search-replace' ),
+						__( '%s matches', 'cokama-search-replace' ),
 						number_format_i18n( (int) $s['count'] )
 					)
 				);
 			}
 			echo '</label></p>';
-			echo '<div class="iwiesr-sample__diff">';
-			echo '<div class="iwiesr-sample__side iwiesr-sample__side--before"><span class="iwiesr-sample__label">' . esc_html__( 'Before', 'iworksie-search-replace' ) . '</span><code>' . self::segments_html( (array) $s['snippet'], false ) . '</code></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- segments_html escapes.
-			echo '<div class="iwiesr-sample__side iwiesr-sample__side--after"><span class="iwiesr-sample__label">' . esc_html__( 'After', 'iworksie-search-replace' ) . '</span><code>' . self::segments_html( (array) $s['snippet'], true ) . '</code></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- segments_html escapes.
+			echo '<div class="cokama-sr-sample__diff">';
+			echo wp_kses( '<div class="cokama-sr-sample__side cokama-sr-sample__side--before"><span class="cokama-sr-sample__label">' . esc_html__( 'Before', 'cokama-search-replace' ) . '</span><code>' . self::segments_html( (array) $s['snippet'], false ) . '</code></div>', UI::allowed_html() );
+			echo wp_kses( '<div class="cokama-sr-sample__side cokama-sr-sample__side--after"><span class="cokama-sr-sample__label">' . esc_html__( 'After', 'cokama-search-replace' ) . '</span><code>' . self::segments_html( (array) $s['snippet'], true ) . '</code></div>', UI::allowed_html() );
 			echo '</div></li>';
 		}
 		echo '</ol>';
 
-		echo '<div class="iwiesr-apply">';
-		echo '<p><button type="button" class="button button-primary button-hero" data-iwiesr-apply="' . esc_attr( (string) $preview['id'] ) . '" data-iwiesr-cells="' . esc_attr( (string) (int) $t['cells'] ) . '" data-iwiesr-shown="' . esc_attr( (string) $shown ) . '"' . disabled( $running, true, false ) . '>';
+		echo '<div class="cokama-sr-apply">';
+		echo '<p><button type="button" class="button button-primary button-hero" data-cokama-sr-apply="' . esc_attr( (string) $preview['id'] ) . '" data-cokama-sr-cells="' . esc_attr( (string) (int) $t['cells'] ) . '" data-cokama-sr-shown="' . esc_attr( (string) $shown ) . '"' . disabled( $running, true, false ) . '>';
 		echo esc_html(
 			sprintf(
 				/* translators: %s: number of values */
-				_n( 'Apply changes to %s value', 'Apply changes to %s values', (int) $t['cells'], 'iworksie-search-replace' ),
+				_n( 'Apply changes to %s value', 'Apply changes to %s values', (int) $t['cells'], 'cokama-search-replace' ),
 				number_format_i18n( (int) $t['cells'] )
 			)
 		) . '</button> ';
-		echo '<button type="button" class="button" data-iwiesr-discard>' . esc_html__( 'Discard preview', 'iworksie-search-replace' ) . '</button></p>';
-		echo '<p class="description">' . esc_html__( 'Before anything is written, the original of every changed value is saved, so you can undo this run from History & undo. A full database backup is still a good idea before large changes.', 'iworksie-search-replace' ) . '</p>';
+		echo '<button type="button" class="button" data-cokama-sr-discard>' . esc_html__( 'Discard preview', 'cokama-search-replace' ) . '</button></p>';
+		echo '<p class="description">' . esc_html__( 'Before anything is written, the original of every changed value is saved, so you can undo this run from History & undo. A full database backup is still a good idea before large changes.', 'cokama-search-replace' ) . '</p>';
 		echo '</div>';
 		echo '</section>';
 	}
@@ -558,13 +558,13 @@ final class Screens {
 		}
 		$labels = array(
 			/* translators: %s: number of values */
-			'serialized_unreadable' => __( '%s values hold serialized PHP data in a format this plugin could not read safely, so they were left unchanged.', 'iworksie-search-replace' ),
+			'serialized_unreadable' => __( '%s values hold serialized PHP data in a format this plugin could not read safely, so they were left unchanged.', 'cokama-search-replace' ),
 			/* translators: %s: number of values */
-			'serialized_invalid'    => __( '%s serialized values would not have been readable after the change, so they were left unchanged.', 'iworksie-search-replace' ),
+			'serialized_invalid'    => __( '%s serialized values would not have been readable after the change, so they were left unchanged.', 'cokama-search-replace' ),
 			/* translators: %s: number of values */
-			'pattern_error'         => __( '%s values were too large or complex for the regular expression and were left unchanged.', 'iworksie-search-replace' ),
+			'pattern_error'         => __( '%s values were too large or complex for the regular expression and were left unchanged.', 'cokama-search-replace' ),
 		);
-		echo '<ul class="iwiesr-skips">';
+		echo '<ul class="cokama-sr-skips">';
 		foreach ( $skips as $reason => $n ) {
 			if ( ! isset( $labels[ $reason ] ) ) {
 				continue;
@@ -583,23 +583,23 @@ final class Screens {
 	 */
 	private function render_history( $running ) {
 		$runs = Runs::all();
-		echo '<div class="iwiesr-card">';
-		echo '<h2 class="iwiesr-card__title">' . esc_html__( 'Applied runs', 'iworksie-search-replace' ) . '</h2>';
+		echo '<div class="cokama-sr-card">';
+		echo '<h2 class="cokama-sr-card__title">' . esc_html__( 'Applied runs', 'cokama-search-replace' ) . '</h2>';
 		echo '<p>' . esc_html(
 			sprintf(
 				/* translators: %d: number of runs */
-				_n( 'The last %d run keeps its undo data. Older runs are removed automatically.', 'The last %d runs keep their undo data. Older runs are removed automatically.', Runs::keep(), 'iworksie-search-replace' ),
+				_n( 'The last %d run keeps its undo data. Older runs are removed automatically.', 'The last %d runs keep their undo data. Older runs are removed automatically.', Runs::keep(), 'cokama-search-replace' ),
 				Runs::keep()
 			)
 		) . '</p>';
 
 		if ( empty( $runs ) ) {
-			echo '<p class="iwiesr-empty">' . esc_html__( 'No changes applied yet. Runs you apply will appear here with an Undo button.', 'iworksie-search-replace' ) . '</p></div>';
+			echo '<p class="cokama-sr-empty">' . esc_html__( 'No changes applied yet. Runs you apply will appear here with an Undo button.', 'cokama-search-replace' ) . '</p></div>';
 			return;
 		}
 
-		echo '<table class="widefat striped iwt-table iwiesr-history"><thead><tr>';
-		foreach ( array( __( 'When', 'iworksie-search-replace' ), __( 'Change', 'iworksie-search-replace' ), __( 'Values', 'iworksie-search-replace' ), __( 'Status', 'iworksie-search-replace' ), __( 'Undo data', 'iworksie-search-replace' ), __( 'Actions', 'iworksie-search-replace' ) ) as $h ) {
+		echo '<table class="widefat striped iwt-table cokama-sr-history"><thead><tr>';
+		foreach ( array( __( 'When', 'cokama-search-replace' ), __( 'Change', 'cokama-search-replace' ), __( 'Values', 'cokama-search-replace' ), __( 'Status', 'cokama-search-replace' ), __( 'Undo data', 'cokama-search-replace' ), __( 'Actions', 'cokama-search-replace' ) ) as $h ) {
 			echo '<th scope="col">' . esc_html( $h ) . '</th>';
 		}
 		echo '</tr></thead><tbody>';
@@ -615,21 +615,21 @@ final class Screens {
 			echo '<td>' . esc_html( wp_date( (string) get_option( 'date_format' ) . ' ' . (string) get_option( 'time_format' ), (int) $run['time'] ) ) . '</td>';
 			echo '<td><code>' . esc_html( self::short( (string) $run['from'] ) ) . '</code> → <code>' . esc_html( self::short( (string) $run['to'] ) ) . '</code>';
 			if ( Matcher::MODE_DOMAIN === $run['mode'] ) {
-				echo ' <span class="iwt-pill">' . esc_html__( 'domain', 'iworksie-search-replace' ) . '</span>';
+				echo ' <span class="iwt-pill">' . esc_html__( 'domain', 'cokama-search-replace' ) . '</span>';
 			}
 			echo '</td>';
 			echo '<td>' . esc_html( number_format_i18n( (int) $run['cells'] ) ) . '</td>';
 			echo '<td>' . esc_html( self::status_label( $status, $running, (int) $stats['rows'] ) ) . '</td>';
 			echo '<td>' . esc_html( $stats['rows'] > 0 ? (string) size_format( max( 1, (int) $stats['bytes'] ), $stats['bytes'] >= 1024 ? 1 : 0 ) : '—' ) . '</td>';
-			echo '<td class="iwiesr-history__actions">';
+			echo '<td class="cokama-sr-history__actions">';
 			if ( $stats['rows'] > 0 && Runs::STATUS_UNDONE !== $status ) {
-				echo '<button type="button" class="button" data-iwiesr-undo="' . esc_attr( (string) $id ) . '"' . disabled( $running, true, false ) . '>' . esc_html__( 'Undo', 'iworksie-search-replace' ) . '</button> ';
+				echo '<button type="button" class="button" data-cokama-sr-undo="' . esc_attr( (string) $id ) . '"' . disabled( $running, true, false ) . '>' . esc_html__( 'Undo', 'cokama-search-replace' ) . '</button> ';
 			}
-			echo '<button type="button" class="button-link button-link-delete" data-iwiesr-delete-run="' . esc_attr( (string) $id ) . '"' . disabled( $running, true, false ) . '>' . esc_html__( 'Delete undo data', 'iworksie-search-replace' ) . '</button>';
+			echo '<button type="button" class="button-link button-link-delete" data-cokama-sr-delete-run="' . esc_attr( (string) $id ) . '"' . disabled( $running, true, false ) . '>' . esc_html__( 'Delete undo data', 'cokama-search-replace' ) . '</button>';
 			echo '</td></tr>';
 		}
 		echo '</tbody></table>';
-		echo '<p class="description">' . esc_html__( 'Undo puts back the original value of every cell this run changed. If a value was edited again since, it is left as it is now, so newer work is never overwritten. When undoing several runs, undo the newest first.', 'iworksie-search-replace' ) . '</p>';
+		echo '<p class="description">' . esc_html__( 'Undo puts back the original value of every cell this run changed. If a value was edited again since, it is left as it is now, so newer work is never overwritten. When undoing several runs, undo the newest first.', 'cokama-search-replace' ) . '</p>';
 		echo '</div>';
 	}
 
@@ -644,17 +644,17 @@ final class Screens {
 	private static function status_label( $status, $running, $left ) {
 		switch ( $status ) {
 			case Runs::STATUS_DONE:
-				return __( 'Applied', 'iworksie-search-replace' );
+				return __( 'Applied', 'cokama-search-replace' );
 			case Runs::STATUS_UNDONE:
-				return __( 'Undone', 'iworksie-search-replace' );
+				return __( 'Undone', 'cokama-search-replace' );
 			case Runs::STATUS_PARTIAL_UNDO:
 				return sprintf(
 					/* translators: %s: number of values */
-					__( 'Partly undone: %s values had changed again and were left as they are', 'iworksie-search-replace' ),
+					__( 'Partly undone: %s values had changed again and were left as they are', 'cokama-search-replace' ),
 					number_format_i18n( $left )
 				);
 			case Runs::STATUS_RUN:
-				return $running ? __( 'In progress', 'iworksie-search-replace' ) : __( 'Stopped part-way (changes so far can be undone)', 'iworksie-search-replace' );
+				return $running ? __( 'In progress', 'cokama-search-replace' ) : __( 'Stopped part-way (changes so far can be undone)', 'cokama-search-replace' );
 		}
 		return $status;
 	}
@@ -668,11 +668,11 @@ final class Screens {
 	private static function reason_label( $reason ) {
 		switch ( $reason ) {
 			case 'no_key':
-				return __( 'Skipped: this table has no primary key, so changes could not be undone safely.', 'iworksie-search-replace' );
+				return __( 'Skipped: this table has no primary key, so changes could not be undone safely.', 'cokama-search-replace' );
 			case 'unreadable':
-				return __( 'Skipped: the table could not be read.', 'iworksie-search-replace' );
+				return __( 'Skipped: the table could not be read.', 'cokama-search-replace' );
 			case 'query_failed':
-				return __( 'Stopped: the database returned an error while reading this table.', 'iworksie-search-replace' );
+				return __( 'Stopped: the database returned an error while reading this table.', 'cokama-search-replace' );
 		}
 		return '';
 	}
@@ -698,7 +698,7 @@ final class Screens {
 	 * @return string Escaped HTML.
 	 */
 	public static function segments_html( array $snippet, $after ) {
-		$html = ! empty( $snippet['cut_start'] ) ? '<span class="iwiesr-ellipsis">…</span>' : '';
+		$html = ! empty( $snippet['cut_start'] ) ? '<span class="cokama-sr-ellipsis">…</span>' : '';
 		foreach ( (array) $snippet['segments'] as $seg ) {
 			if ( ! is_array( $seg ) || ! isset( $seg[0], $seg[1] ) ) {
 				continue;
@@ -709,13 +709,13 @@ final class Screens {
 			}
 			$text = $after ? ( isset( $seg[2] ) ? (string) $seg[2] : '' ) : (string) $seg[1];
 			if ( '' === $text ) {
-				$html .= '<mark class="iwiesr-removed" title="' . esc_attr__( 'removed', 'iworksie-search-replace' ) . '">∅</mark>';
+				$html .= '<mark class="cokama-sr-removed" title="' . esc_attr__( 'removed', 'cokama-search-replace' ) . '">∅</mark>';
 				continue;
 			}
 			$html .= '<mark>' . esc_html( $text ) . '</mark>';
 		}
 		if ( ! empty( $snippet['cut_end'] ) ) {
-			$html .= '<span class="iwiesr-ellipsis">…</span>';
+			$html .= '<span class="cokama-sr-ellipsis">…</span>';
 		}
 		return $html;
 	}

@@ -1,10 +1,10 @@
-=== iWorks.ie Search & Replace ===
+=== Cokama Search & Replace ===
 Contributors: littlegreenman
 Tags: search replace, migration, change domain, database, serialized
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.19
+Stable tag: 1.2.20
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,13 +39,13 @@ Most search and replace plugins show you a count and ask you to trust them, then
 
 Privacy: this plugin makes no external requests and collects no data.
 
-Need a custom plugin? iWorks builds them: https://www.iworks.ie
+Need a custom plugin? iWorks Ireland builds them: https://www.iworks.ie
 
 == Installation ==
 
-1. Upload the `iworksie-search-replace` folder to `/wp-content/plugins/`, or install the zip via Plugins → Add New.
+1. Upload the `cokama-search-replace` folder to `/wp-content/plugins/`, or install the zip via Plugins → Add New.
 2. Activate the plugin through the Plugins screen.
-3. Open **iWorks Tools → Search & Replace**.
+3. Open **Cokama Tools → Search & Replace**.
 
 == Frequently Asked Questions ==
 
@@ -59,7 +59,7 @@ Yes. There is no Pro version. Preview, undo, Change domain and regular expressio
 
 = How long is undo data kept? =
 
-The last 5 runs keep their undo data; older runs are removed automatically. You can delete a run's undo data yourself at any time. Developers can change the number with the `iwiesr_keep_runs` filter.
+The last 5 runs keep their undo data; older runs are removed automatically. You can delete a run's undo data yourself at any time. Developers can change the number with the `cokama_sr_keep_runs` filter.
 
 = Why does it say some values were left alone? =
 
@@ -82,6 +82,9 @@ No. It makes no external HTTP requests and collects no analytics.
 
 == Changelog ==
 
+= 1.2.20 =
+* Renamed to Cokama Search & Replace. Improved file path handling and output escaping.
+
 = 1.2.19 =
 
 * Untick individual changes in the preview to leave them alone.
@@ -92,7 +95,10 @@ No. It makes no external HTTP requests and collects no analytics.
 
 == Upgrade Notice ==
 
+= 1.2.20 =
+Renamed to Cokama Search & Replace. Improved file path handling and output escaping.
+
 = 1.2.19 =
 Untick individual changes in the preview to leave them alone. Short-search confirmation stays ticked after preview. Version 1.2.19 for wordpress.org.
 
-More free plugins and help from iWorks: https://iworks.ie/wp-tools/
+More free plugins and help from iWorks Ireland: https://iworks.ie/wp-tools/

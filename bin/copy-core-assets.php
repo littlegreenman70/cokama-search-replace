@@ -4,14 +4,14 @@
  *
  * Usage: php bin/copy-core-assets.php vendor-prefixed
  *
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
 $target = isset( $argv[1] ) ? $argv[1] : 'vendor-prefixed';
 $cwd    = getcwd();
-$src    = $cwd . '/vendor/iworksie/tools-core/assets';
+$src    = $cwd . '/vendor/cokama/tools-core/assets';
 if ( ! is_dir( $src ) ) {
-	$src = dirname( $cwd ) . '/iworks-tools-core/assets';
+	$src = dirname( $cwd ) . '/cokama-tools-core/assets';
 }
 $dst = $cwd . '/' . $target . '/assets';
 

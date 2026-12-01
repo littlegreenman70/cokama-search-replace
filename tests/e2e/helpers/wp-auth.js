@@ -61,5 +61,5 @@ module.exports = {
 	BASE_URL,
 	createAuthCookies,
 	wp,
-	screenshotsDir: path.join(os.homedir(), 'Downloads', 'iworks-repos', 'screens'),
+	screenshotsDir: path.join(os.homedir(), 'Downloads', 'cokama-search-replace-screens'),
 };

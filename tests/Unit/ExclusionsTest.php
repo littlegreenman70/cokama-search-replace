@@ -2,12 +2,12 @@
 /**
  * Exclusion list fingerprints and validation.
  *
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
-namespace IWorksIE\SearchReplace\Tests\Unit;
+namespace Cokama\SearchReplace\Tests\Unit;
 
-use IWorksIE\SearchReplace\Support\Exclusions;
+use Cokama\SearchReplace\Support\Exclusions;
 use PHPUnit\Framework\TestCase;
 
 final class ExclusionsTest extends TestCase {

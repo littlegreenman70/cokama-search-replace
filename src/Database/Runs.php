@@ -2,17 +2,17 @@
 /**
  * History of applied runs (for Undo).
  *
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
-namespace IWorksIE\SearchReplace\Database;
+namespace Cokama\SearchReplace\Database;
 
 /**
  * Stores run records in a non-autoloaded option and prunes old backups.
  */
 final class Runs {
 
-	const OPTION              = 'iwiesr_runs';
+	const OPTION              = 'cokama_sr_runs';
 	const DEFAULT_KEEP        = 5;
 	const STATUS_RUN          = 'running';
 	const STATUS_DONE         = 'complete';
@@ -98,7 +98,7 @@ final class Runs {
 		 *
 		 * @param int $keep Default 5.
 		 */
-		return max( 1, (int) apply_filters( 'iwiesr_keep_runs', self::DEFAULT_KEEP ) );
+		return max( 1, (int) apply_filters( 'cokama_sr_keep_runs', self::DEFAULT_KEEP ) );
 	}
 
 	/**

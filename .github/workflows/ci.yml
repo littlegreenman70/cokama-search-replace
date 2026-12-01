@@ -58,7 +58,7 @@ jobs:
         image: mysql:8.0
         env:
           MYSQL_ALLOW_EMPTY_PASSWORD: yes
-          MYSQL_DATABASE: iworks_tests_sr
+          MYSQL_DATABASE: cokama_tests_sr
         ports:
           - 3306:3306
         options: >-
@@ -96,12 +96,12 @@ jobs:
           composer update --no-interaction --prefer-dist
 
       - name: Install WP test suite
-        run: bash bin/install-wp-tests.sh iworks_tests_sr root '' 127.0.0.1 latest
+        run: bash bin/install-wp-tests.sh cokama_tests_sr root '' 127.0.0.1 latest
 
       - name: Integration tests
         env:
           WP_TESTS_DIR: ${{ github.workspace }}/tests/wordpress/wordpress-tests-lib
-          IWIESR_TESTSUITE: integration
+          COKAMA_SR_TESTSUITE: integration
         run: composer test:integration
 
 
@@ -113,7 +113,7 @@ jobs:
         image: mysql:8.0
         env:
           MYSQL_ALLOW_EMPTY_PASSWORD: yes
-          MYSQL_DATABASE: iworks_tests_sr
+          MYSQL_DATABASE: cokama_tests_sr
         ports:
           - 3306:3306
         options: >-
@@ -166,15 +166,15 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y subversion
 
       - name: Install WP test suite
-        run: bash bin/install-wp-tests.sh iworks_tests_sr root '' 127.0.0.1 latest
+        run: bash bin/install-wp-tests.sh cokama_tests_sr root '' 127.0.0.1 latest
 
       - name: Unit tests (PHP 7.4)
-        run: IWIESR_TESTSUITE=unit vendor/bin/phpunit --testsuite unit
+        run: COKAMA_SR_TESTSUITE=unit vendor/bin/phpunit --testsuite unit
 
       - name: Integration tests (PHP 7.4)
         env:
           WP_TESTS_DIR: ${{ github.workspace }}/tests/wordpress/wordpress-tests-lib
-          IWIESR_TESTSUITE: integration
+          COKAMA_SR_TESTSUITE: integration
         run: vendor/bin/phpunit --testsuite integration
 
   plugin-check:
@@ -209,14 +209,14 @@ jobs:
       - name: Upload built plugin
         uses: actions/upload-artifact@v4
         with:
-          name: iworksie-search-replace-build
-          path: build/iworksie-search-replace
+          name: cokama-search-replace-build
+          path: build/cokama-search-replace
           retention-days: 2
 
       - name: Plugin Check
         uses: wordpress/plugin-check-action@v1
         with:
-          build-dir: './build/iworksie-search-replace'
+          build-dir: './build/cokama-search-replace'
           exclude-directories: 'vendor,vendor-prefixed/composer'
 
   php74-syntax:
@@ -233,8 +233,8 @@ jobs:
       - name: Download built plugin
         uses: actions/download-artifact@v4
         with:
-          name: iworksie-search-replace-build
-          path: build/iworksie-search-replace
+          name: cokama-search-replace-build
+          path: build/cokama-search-replace
 
       - name: Lint every shipped PHP file
         run: |
@@ -245,7 +245,7 @@ jobs:
               echo "FAIL: $file"
               fail=1
             fi
-          done < <(find build/iworksie-search-replace -type f -name '*.php' -print0)
+          done < <(find build/cokama-search-replace -type f -name '*.php' -print0)
           if [ "$fail" -ne 0 ]; then
             echo "PHP 7.4 syntax errors found."
             exit 1

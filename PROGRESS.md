@@ -24,3 +24,9 @@
 ## 1.2.19 footer
 
 - Pass site_page_url + service_line into shared core footer.
+
+## v1.2.20 Cokama rename (2026-12-01 Europe/Dublin)
+
+- Renamed to Cokama Search & Replace (`cokama-search-replace`, `COKAMA_SR_`, `cokama_sr_`).
+- Shared core 1.3.0 (`cokama/tools-core`).
+- Path helpers use WordPress directory APIs. Output escaped late.

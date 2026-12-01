@@ -1,5 +1,5 @@
 /**
- * iWorks.ie Search & Replace admin screen.
+ * Cokama Search & Replace admin screen.
  *
  * Plain ES5 so it runs in every browser WordPress supports. The page is rendered
  * by PHP; this file only validates via AJAX, drives the chunked job and reloads.
@@ -7,7 +7,7 @@
 (function () {
 	'use strict';
 
-	var cfg = window.iwiesrAdmin;
+	var cfg = window.cokama_srAdmin;
 	if (!cfg) {
 		return;
 	}
@@ -38,7 +38,7 @@
 	}
 
 	function showErrors(list) {
-		var box = $('[data-iwiesr-errors]');
+		var box = $('[data-cokama-sr-errors]');
 		if (!box) {
 			return;
 		}
@@ -67,7 +67,7 @@
 	}
 
 	function sampleTicks() {
-		return $all('.iwiesr-samples input[type="checkbox"][data-iwiesr-sample-tick]');
+		return $all('.cokama-sr-samples input[type="checkbox"][data-cokama-sr-sample-tick]');
 	}
 
 	function updateSampleTicks() {
@@ -76,14 +76,14 @@
 		var ticked = boxes.filter(function (box) {
 			return box.checked;
 		}).length;
-		var apply = $('[data-iwiesr-apply]');
-		var cells = apply ? parseInt(apply.getAttribute('data-iwiesr-cells') || '0', 10) : 0;
+		var apply = $('[data-cokama-sr-apply]');
+		var cells = apply ? parseInt(apply.getAttribute('data-cokama-sr-cells') || '0', 10) : 0;
 		if (isNaN(cells)) {
 			cells = 0;
 		}
 		var hidden = Math.max(0, cells - shown);
 		var remaining = hidden + ticked;
-		var count = $('[data-iwiesr-tick-count]');
+		var count = $('[data-cokama-sr-tick-count]');
 		if (count && strings.ticked) {
 			count.textContent = strings.ticked.replace('%1$s', String(ticked)).replace('%2$s', String(shown));
 		}
@@ -100,14 +100,14 @@
 
 	function setBusy(busy) {
 		running = busy;
-		$all('[data-iwiesr-preview], [data-iwiesr-apply], [data-iwiesr-undo], [data-iwiesr-discard], [data-iwiesr-delete-run], [data-iwiesr-resume], [data-iwiesr-stop]').forEach(function (el) {
+		$all('[data-cokama-sr-preview], [data-cokama-sr-apply], [data-cokama-sr-undo], [data-cokama-sr-discard], [data-cokama-sr-delete-run], [data-cokama-sr-resume], [data-cokama-sr-stop]').forEach(function (el) {
 			el.disabled = busy;
 		});
-		var runner = $('[data-iwiesr-runner]');
+		var runner = $('[data-cokama-sr-runner]');
 		if (runner && busy) {
 			runner.hidden = false;
 		}
-		var cancel = $('[data-iwiesr-cancel]');
+		var cancel = $('[data-cokama-sr-cancel]');
 		if (cancel) {
 			cancel.hidden = !busy;
 			cancel.disabled = false;
@@ -119,13 +119,13 @@
 
 	function progress(pct, msg) {
 		if (window.iwtCoreUi && window.iwtCoreUi.setProgress) {
-			window.iwtCoreUi.setProgress('iwiesr-progress', pct, msg);
+			window.iwtCoreUi.setProgress('cokama-sr-progress', pct, msg);
 		}
 	}
 
 	function reload(anchor) {
-		var url = window.location.href.split('#')[0].replace(/([?&])iwiesr_t=\d+&?/, '$1').replace(/[?&]$/, '');
-		url += (url.indexOf('?') === -1 ? '?' : '&') + 'iwiesr_t=' + Date.now();
+		var url = window.location.href.split('#')[0].replace(/([?&])cokama_sr_t=\d+&?/, '$1').replace(/[?&]$/, '');
+		url += (url.indexOf('?') === -1 ? '?' : '&') + 'cokama_sr_t=' + Date.now();
 		window.location.href = url + (anchor ? '#' + anchor : '');
 	}
 
@@ -144,18 +144,18 @@
 			showErrors([state.message || strings.failed]);
 			return;
 		}
-		reload(result.mode === 'preview' ? 'iwiesr-preview' : '');
+		reload(result.mode === 'preview' ? 'cokama-sr-preview' : '');
 	}
 
 	function step() {
 		if (cancelRequested) {
-			return jobPost('iwiesr_job_cancel').then(function () {
+			return jobPost('cokama_sr_job_cancel').then(function () {
 				progress(0, strings.stopped);
 				setBusy(false);
 				reload();
 			});
 		}
-		return jobPost('iwiesr_job_step').then(function (json) {
+		return jobPost('cokama_sr_job_step').then(function (json) {
 			if (!json || !json.success) {
 				setBusy(false);
 				showErrors(messagesFrom(json));
@@ -176,7 +176,7 @@
 		body.append('nonce', cfg.jobsNonce);
 		body.append('job_id', cfg.jobId);
 		body.append('params[token]', token);
-		return post('iwiesr_job_start', body).then(function (json) {
+		return post('cokama_sr_job_start', body).then(function (json) {
 			if (!json || !json.success) {
 				setBusy(false);
 				showErrors(messagesFrom(json));
@@ -207,12 +207,12 @@
 			});
 		}
 		body.append('nonce', cfg.nonce);
-		post('iwiesr_prepare', body)
+		post('cokama_sr_prepare', body)
 			.then(function (json) {
 				if (!json || !json.success) {
 					setBusy(false);
-					var runner = $('[data-iwiesr-runner]');
-					if (runner && !$('[data-iwiesr-resume]')) {
+					var runner = $('[data-cokama-sr-runner]');
+					if (runner && !$('[data-cokama-sr-resume]')) {
 						runner.hidden = true;
 					}
 					showErrors(messagesFrom(json));
@@ -228,8 +228,8 @@
 
 	function updateShort(form) {
 		var input = $('[name="search"]', form);
-		var box = $('[data-iwiesr-short]', form);
-		var regex = $('[data-iwiesr-regex]', form);
+		var box = $('[data-cokama-sr-short]', form);
+		var regex = $('[data-cokama-sr-regex]', form);
 		if (!input || !box) {
 			return;
 		}
@@ -238,7 +238,7 @@
 	}
 
 	function updateCount(form) {
-		var out = $('[data-iwiesr-pick-count]', form);
+		var out = $('[data-cokama-sr-pick-count]', form);
 		if (!out) {
 			return;
 		}
@@ -247,7 +247,7 @@
 	}
 
 	document.addEventListener('DOMContentLoaded', function () {
-		$all('[data-iwiesr-form]').forEach(function (form) {
+		$all('[data-cokama-sr-form]').forEach(function (form) {
 			updateShort(form);
 			updateCount(form);
 
@@ -259,9 +259,9 @@
 				updateCount(form);
 			});
 
-			$all('[data-iwiesr-pick]', form).forEach(function (btn) {
+			$all('[data-cokama-sr-pick]', form).forEach(function (btn) {
 				btn.addEventListener('click', function () {
-					var which = btn.getAttribute('data-iwiesr-pick');
+					var which = btn.getAttribute('data-cokama-sr-pick');
 					$all('input[name="tables[]"]', form).forEach(function (box) {
 						box.checked = which === 'all' || (which === 'core' && box.getAttribute('data-core') === '1');
 					});
@@ -272,7 +272,7 @@
 			form.addEventListener('submit', function (e) {
 				e.preventDefault();
 				var data = new FormData(form);
-				var regex = $('[data-iwiesr-regex]', form);
+				var regex = $('[data-cokama-sr-regex]', form);
 				if (regex && regex.checked) {
 					data.set('mode', 'regex');
 				}
@@ -281,17 +281,17 @@
 			});
 		});
 
-		$all('[data-iwiesr-apply]').forEach(function (btn) {
+		$all('[data-cokama-sr-apply]').forEach(function (btn) {
 			btn.addEventListener('click', function () {
 				var body = new FormData();
 				body.append('what', 'apply');
-				body.append('preview_id', btn.getAttribute('data-iwiesr-apply') || '');
+				body.append('preview_id', btn.getAttribute('data-cokama-sr-apply') || '');
 				var i = 0;
 				sampleTicks().forEach(function (box) {
 					if (!box.checked) {
-						body.append('exclude[' + i + '][table]', box.getAttribute('data-iwiesr-exclude-table') || '');
-						body.append('exclude[' + i + '][column]', box.getAttribute('data-iwiesr-exclude-column') || '');
-						body.append('exclude[' + i + '][key]', box.getAttribute('data-iwiesr-exclude-key') || '');
+						body.append('exclude[' + i + '][table]', box.getAttribute('data-cokama-sr-exclude-table') || '');
+						body.append('exclude[' + i + '][column]', box.getAttribute('data-cokama-sr-exclude-column') || '');
+						body.append('exclude[' + i + '][key]', box.getAttribute('data-cokama-sr-exclude-key') || '');
 						i += 1;
 					}
 				});
@@ -299,7 +299,7 @@
 			});
 		});
 
-		$all('[data-iwiesr-tick-all]').forEach(function (btn) {
+		$all('[data-cokama-sr-tick-all]').forEach(function (btn) {
 			btn.addEventListener('click', function () {
 				sampleTicks().forEach(function (box) {
 					box.checked = true;
@@ -307,7 +307,7 @@
 				updateSampleTicks();
 			});
 		});
-		$all('[data-iwiesr-untick-all]').forEach(function (btn) {
+		$all('[data-cokama-sr-untick-all]').forEach(function (btn) {
 			btn.addEventListener('click', function () {
 				sampleTicks().forEach(function (box) {
 					box.checked = false;
@@ -317,7 +317,7 @@
 		});
 		document.addEventListener('change', function (e) {
 			var target = e.target;
-			if (target instanceof Element && target.matches('[data-iwiesr-sample-tick]')) {
+			if (target instanceof Element && target.matches('[data-cokama-sr-sample-tick]')) {
 				updateSampleTicks();
 			}
 		});
@@ -328,29 +328,29 @@
 			if (!(target instanceof Element)) {
 				return;
 			}
-			var undo = target.closest('[data-iwiesr-undo]');
+			var undo = target.closest('[data-cokama-sr-undo]');
 			if (undo) {
-				prepare({ what: 'undo', run_id: undo.getAttribute('data-iwiesr-undo') });
+				prepare({ what: 'undo', run_id: undo.getAttribute('data-cokama-sr-undo') });
 			}
 		});
 
-		$all('[data-iwiesr-discard]').forEach(function (btn) {
+		$all('[data-cokama-sr-discard]').forEach(function (btn) {
 			btn.addEventListener('click', function () {
 				btn.disabled = true;
-				post('iwiesr_discard', { nonce: cfg.nonce }).then(function () {
+				post('cokama_sr_discard', { nonce: cfg.nonce }).then(function () {
 					reload();
 				});
 			});
 		});
 
-		$all('[data-iwiesr-delete-run]').forEach(function (btn) {
+		$all('[data-cokama-sr-delete-run]').forEach(function (btn) {
 			btn.addEventListener('click', function () {
 				// eslint-disable-next-line no-alert
 				if (!window.confirm(strings.confirmDel)) {
 					return;
 				}
 				btn.disabled = true;
-				post('iwiesr_delete_run', { nonce: cfg.nonce, run_id: btn.getAttribute('data-iwiesr-delete-run') }).then(function (json) {
+				post('cokama_sr_delete_run', { nonce: cfg.nonce, run_id: btn.getAttribute('data-cokama-sr-delete-run') }).then(function (json) {
 					if (!json || !json.success) {
 						btn.disabled = false;
 						showErrors(messagesFrom(json));
@@ -361,7 +361,7 @@
 			});
 		});
 
-		var resume = $('[data-iwiesr-resume]');
+		var resume = $('[data-cokama-sr-resume]');
 		if (resume) {
 			resume.addEventListener('click', function () {
 				cancelRequested = false;
@@ -369,16 +369,16 @@
 				step();
 			});
 		}
-		var stop = $('[data-iwiesr-stop]');
+		var stop = $('[data-cokama-sr-stop]');
 		if (stop) {
 			stop.addEventListener('click', function () {
 				setBusy(true);
-				jobPost('iwiesr_job_cancel').then(function () {
+				jobPost('cokama_sr_job_cancel').then(function () {
 					reload();
 				});
 			});
 		}
-		var cancel = $('[data-iwiesr-cancel]');
+		var cancel = $('[data-cokama-sr-cancel]');
 		if (cancel) {
 			cancel.addEventListener('click', function () {
 				cancelRequested = true;

@@ -2,10 +2,10 @@
 /**
  * Edits strings inside PHP-serialized data without ever unserializing it.
  *
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
-namespace IWorksIE\SearchReplace\Engine;
+namespace Cokama\SearchReplace\Engine;
 
 /**
  * A small parser for PHP's serialize() format.

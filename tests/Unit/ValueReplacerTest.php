@@ -1,21 +1,21 @@
 <?php
 /**
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
-namespace IWorksIE\SearchReplace\Tests\Unit;
+namespace Cokama\SearchReplace\Tests\Unit;
 
-use IWorksIE\SearchReplace\Engine\DomainPairs;
-use IWorksIE\SearchReplace\Engine\Matcher;
-use IWorksIE\SearchReplace\Engine\SerializedWalker;
-use IWorksIE\SearchReplace\Engine\Snippet;
-use IWorksIE\SearchReplace\Engine\ValueReplacer;
+use Cokama\SearchReplace\Engine\DomainPairs;
+use Cokama\SearchReplace\Engine\Matcher;
+use Cokama\SearchReplace\Engine\SerializedWalker;
+use Cokama\SearchReplace\Engine\Snippet;
+use Cokama\SearchReplace\Engine\ValueReplacer;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Class whose wakeup must never run.
  */
-final class IwiesrBomb {
+final class CokamaSrBomb {
 	/**
 	 * @var string
 	 */
@@ -72,14 +72,14 @@ final class ValueReplacerTest extends TestCase {
 	}
 
 	public function test_objects_are_never_instantiated() {
-		IwiesrBomb::$woke = false;
-		$obj              = new IwiesrBomb();
+		CokamaSrBomb::$woke = false;
+		$obj              = new CokamaSrBomb();
 		$data             = serialize( array( 'o' => $obj, 's' => new \stdClass() ) );
 		$r                = $this->replacer()->process( $data );
-		$this->assertFalse( IwiesrBomb::$woke, 'replacing must not run __wakeup' );
+		$this->assertFalse( CokamaSrBomb::$woke, 'replacing must not run __wakeup' );
 		$this->assertSame( 1, $r['count'] );
 		$this->assertStringContainsString( 's:23:"https://new.example.com"', $r['value'] );
-		$this->assertStringContainsString( 'IwiesrBomb', $r['value'] );
+		$this->assertStringContainsString( 'CokamaSrBomb', $r['value'] );
 	}
 
 	public function test_private_and_protected_property_names_kept() {

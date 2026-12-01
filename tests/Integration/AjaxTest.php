@@ -2,14 +2,14 @@
 /**
  * AJAX permissions and validation.
  *
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
-namespace IWorksIE\SearchReplace\Tests\Integration;
+namespace Cokama\SearchReplace\Tests\Integration;
 
-use IWorksIE\SearchReplace\Admin\Ajax;
-use IWorksIE\SearchReplace\Jobs\SearchReplaceJob;
-use IWorksIE\SearchReplace\Support\Pending;
+use Cokama\SearchReplace\Admin\Ajax;
+use Cokama\SearchReplace\Jobs\SearchReplaceJob;
+use Cokama\SearchReplace\Support\Pending;
 use WP_Ajax_UnitTestCase;
 use WPAjaxDieContinueException;
 use WPAjaxDieStopException;
@@ -45,7 +45,7 @@ final class AjaxTest extends WP_Ajax_UnitTestCase {
 			'what'   => 'preview',
 			'search' => 'abcdef',
 		);
-		$r     = $this->call( 'iwiesr_prepare' );
+		$r     = $this->call( 'cokama_sr_prepare' );
 		$this->assertFalse( $r['success'] );
 		$this->assertFalse( get_option( Pending::OPTION ) );
 	}
@@ -57,7 +57,7 @@ final class AjaxTest extends WP_Ajax_UnitTestCase {
 			'what'   => 'preview',
 			'search' => 'abcdef',
 		);
-		$r     = $this->call( 'iwiesr_prepare' );
+		$r     = $this->call( 'cokama_sr_prepare' );
 		$this->assertArrayNotHasKey( 'success', $r, 'check_ajax_referer dies with -1' );
 		$this->assertFalse( get_option( Pending::OPTION ) );
 	}
@@ -75,7 +75,7 @@ final class AjaxTest extends WP_Ajax_UnitTestCase {
 			'case'    => 'exact',
 			'tables'  => array( $wpdb->posts ),
 		);
-		$r      = $this->call( 'iwiesr_prepare' );
+		$r      = $this->call( 'cokama_sr_prepare' );
 		$this->assertTrue( $r['success'] );
 		$pending = get_option( Pending::OPTION );
 		$this->assertSame( $search, $pending['config']['search'] );
@@ -98,7 +98,7 @@ final class AjaxTest extends WP_Ajax_UnitTestCase {
 			'what'       => 'apply',
 			'preview_id' => 'other',
 		);
-		$r     = $this->call( 'iwiesr_prepare' );
+		$r     = $this->call( 'cokama_sr_prepare' );
 		$this->assertFalse( $r['success'] );
 	}
 
@@ -133,7 +133,7 @@ final class AjaxTest extends WP_Ajax_UnitTestCase {
 				),
 			),
 		);
-		$r     = $this->call( 'iwiesr_prepare' );
+		$r     = $this->call( 'cokama_sr_prepare' );
 		$this->assertFalse( $r['success'] );
 		$this->assertFalse( get_option( Pending::OPTION ) );
 	}
@@ -175,7 +175,7 @@ final class AjaxTest extends WP_Ajax_UnitTestCase {
 				),
 			),
 		);
-		$r     = $this->call( 'iwiesr_prepare' );
+		$r     = $this->call( 'cokama_sr_prepare' );
 		$this->assertTrue( $r['success'] );
 		$pending = get_option( Pending::OPTION );
 		$this->assertCount( 1, $pending['exclusions'] );
@@ -193,7 +193,7 @@ final class AjaxTest extends WP_Ajax_UnitTestCase {
 			'search' => '(broken',
 			'tables' => array(),
 		);
-		$r     = $this->call( 'iwiesr_prepare' );
+		$r     = $this->call( 'cokama_sr_prepare' );
 		$this->assertFalse( $r['success'] );
 		$this->assertCount( 2, $r['data']['messages'] );
 	}

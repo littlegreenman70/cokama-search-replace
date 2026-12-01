@@ -2,10 +2,10 @@
 /**
  * One-time hand-off from the validated form to the job.
  *
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
-namespace IWorksIE\SearchReplace\Support;
+namespace Cokama\SearchReplace\Support;
 
 /**
  * The shared job runner sanitises its start parameters as plain text, which would
@@ -14,7 +14,7 @@ namespace IWorksIE\SearchReplace\Support;
  */
 final class Pending {
 
-	const OPTION   = 'iwiesr_pending';
+	const OPTION   = 'cokama_sr_pending';
 	const LIFETIME = 900;
 
 	/**

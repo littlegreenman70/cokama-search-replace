@@ -2,10 +2,10 @@
 /**
  * Finds and replaces text in one value.
  *
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
-namespace IWorksIE\SearchReplace\Engine;
+namespace Cokama\SearchReplace\Engine;
 
 /**
  * Plain, regular-expression or "change domain" matching.

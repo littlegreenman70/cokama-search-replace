@@ -2,10 +2,10 @@
 /**
  * Builds the URL variants for the "Change domain" preset.
  *
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
-namespace IWorksIE\SearchReplace\Engine;
+namespace Cokama\SearchReplace\Engine;
 
 /**
  * Turns an old and new site address into every form the old one is stored in.

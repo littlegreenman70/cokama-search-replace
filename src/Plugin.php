@@ -2,16 +2,16 @@
 /**
  * Plugin bootstrap.
  *
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
-namespace IWorksIE\SearchReplace;
+namespace Cokama\SearchReplace;
 
-use IWorksIE\SearchReplace\Admin\Ajax;
-use IWorksIE\SearchReplace\Admin\Screens;
-use IWorksIE\SearchReplace\Database\BackupStore;
-use IWorksIE\SearchReplace\Jobs\SearchReplaceJob;
-use IWorksIE\SearchReplace\Vendor\IWorksIE\Core\Core;
+use Cokama\SearchReplace\Admin\Ajax;
+use Cokama\SearchReplace\Admin\Screens;
+use Cokama\SearchReplace\Database\BackupStore;
+use Cokama\SearchReplace\Jobs\SearchReplaceJob;
+use Cokama\SearchReplace\Vendor\Cokama\Core\Core;
 
 /**
  * Singleton plugin entry.
@@ -69,19 +69,19 @@ final class Plugin {
 
 		$this->core = Core::boot(
 			array(
-				'plugin_file'   => IWIESR_FILE,
-				'slug'          => 'iworksie-search-replace',
-				'prefix'        => 'iwiesr',
-				'name'          => __( 'Search & Replace', 'iworksie-search-replace' ),
-				'version'       => IWIESR_VERSION,
-				'text_domain'   => 'iworksie-search-replace',
+				'plugin_file'   => COKAMA_SR_FILE,
+				'slug'          => 'cokama-search-replace',
+				'prefix'        => 'cokama_sr',
+				'name'          => __( 'Search & Replace', 'cokama-search-replace' ),
+				'version'       => COKAMA_SR_VERSION,
+				'text_domain'   => 'cokama-search-replace',
 				'capability'    => self::capability(),
-				'wporg_url'     => 'https://wordpress.org/plugins/iworksie-search-replace/',
-				'description'   => __( 'Search and replace across your database with a free row-by-row preview and one-click undo.', 'iworksie-search-replace' ),
+				'wporg_url'     => 'https://wordpress.org/plugins/cokama-search-replace/',
+				'description'   => __( 'Search and replace across your database with a free row-by-row preview and one-click undo.', 'cokama-search-replace' ),
 				'icon'          => 'dashicons-search',
-				'tagline'       => __( 'See every change before it happens, and undo any run with one click.', 'iworksie-search-replace' ),
+				'tagline'       => __( 'See every change before it happens, and undo any run with one click.', 'cokama-search-replace' ),
 				'site_page_url' => 'https://iworks.ie/wp-tools/search-replace/',
-				'service_line'  => __( 'Changing your domain? iWorks can manage the whole move, redirects and all →', 'iworksie-search-replace' ),
+				'service_line'  => __( 'Changing your domain? iWorks Ireland can manage the whole move, redirects and all →', 'cokama-search-replace' ),
 			)
 		);
 
@@ -92,9 +92,9 @@ final class Plugin {
 
 		$screens = new Screens( $this->core, $ajax );
 		$this->core->menu()->add_submenu(
-			__( 'Search & Replace', 'iworksie-search-replace' ),
-			__( 'Search & Replace', 'iworksie-search-replace' ),
-			'iworksie-search-replace',
+			__( 'Search & Replace', 'cokama-search-replace' ),
+			__( 'Search & Replace', 'cokama-search-replace' ),
+			'cokama-search-replace',
 			array( $screens, 'render' )
 		);
 
@@ -109,46 +109,46 @@ final class Plugin {
 	 * @return void
 	 */
 	public function enqueue_assets( $hook ) {
-		if ( null === $this->core || false === strpos( (string) $hook, 'iworksie-search-replace' ) ) {
+		if ( null === $this->core || false === strpos( (string) $hook, 'cokama-search-replace' ) ) {
 			return;
 		}
 		wp_enqueue_script(
-			'iwiesr-admin',
-			IWIESR_URL . 'assets/js/admin.js',
-			array( 'iwiesr-iwt-core' ),
-			IWIESR_VERSION,
+			'cokama-sr-admin',
+			COKAMA_SR_URL . 'assets/js/admin.js',
+			array( 'cokama-sr-iwt-core' ),
+			COKAMA_SR_VERSION,
 			true
 		);
 		wp_localize_script(
-			'iwiesr-admin',
-			'iwiesrAdmin',
+			'cokama-sr-admin',
+			'cokama_srAdmin',
 			array(
 				'ajaxUrl'   => admin_url( 'admin-ajax.php' ),
 				'nonce'     => wp_create_nonce( Ajax::NONCE ),
-				'jobsNonce' => wp_create_nonce( 'iwiesr_jobs' ),
+				'jobsNonce' => wp_create_nonce( 'cokama_sr_jobs' ),
 				'jobId'     => SearchReplaceJob::ID,
 				'strings'   => array(
-					'preparing'    => __( 'Checking your request…', 'iworksie-search-replace' ),
-					'failed'       => __( 'Something went wrong. Reload the page and try again.', 'iworksie-search-replace' ),
-					'stopped'      => __( 'Stopped.', 'iworksie-search-replace' ),
+					'preparing'    => __( 'Checking your request…', 'cokama-search-replace' ),
+					'failed'       => __( 'Something went wrong. Reload the page and try again.', 'cokama-search-replace' ),
+					'stopped'      => __( 'Stopped.', 'cokama-search-replace' ),
 					/* translators: %d: number of tables */
-					'selected'     => __( '%d selected', 'iworksie-search-replace' ),
+					'selected'     => __( '%d selected', 'cokama-search-replace' ),
 					/* translators: 1: ticked shown rows, 2: shown rows */
-					'ticked'       => __( '%1$s of %2$s shown changes ticked', 'iworksie-search-replace' ),
+					'ticked'       => __( '%1$s of %2$s shown changes ticked', 'cokama-search-replace' ),
 					/* translators: %s: number of values */
-					'applyOne'     => __( 'Apply changes to %s value', 'iworksie-search-replace' ),
+					'applyOne'     => __( 'Apply changes to %s value', 'cokama-search-replace' ),
 					/* translators: %s: number of values */
-					'applyMany'    => __( 'Apply changes to %s values', 'iworksie-search-replace' ),
-					'confirmDel'   => __( 'Delete the undo data for this run? You will no longer be able to undo it.', 'iworksie-search-replace' ),
-					'leaveWarning' => __( 'A run is in progress. If you leave, you can resume it later.', 'iworksie-search-replace' ),
+					'applyMany'    => __( 'Apply changes to %s values', 'cokama-search-replace' ),
+					'confirmDel'   => __( 'Delete the undo data for this run? You will no longer be able to undo it.', 'cokama-search-replace' ),
+					'leaveWarning' => __( 'A run is in progress. If you leave, you can resume it later.', 'cokama-search-replace' ),
 				),
 			)
 		);
 		wp_enqueue_style(
-			'iwiesr-admin',
-			IWIESR_URL . 'assets/css/admin.css',
-			array( 'iwiesr-iwt-core' ),
-			IWIESR_VERSION
+			'cokama-sr-admin',
+			COKAMA_SR_URL . 'assets/css/admin.css',
+			array( 'cokama-sr-iwt-core' ),
+			COKAMA_SR_VERSION
 		);
 	}
 }

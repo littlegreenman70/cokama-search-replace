@@ -2,10 +2,10 @@
 /**
  * Table discovery and column metadata.
  *
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
-namespace IWorksIE\SearchReplace\Database;
+namespace Cokama\SearchReplace\Database;
 
 /**
  * Lists the tables a user may search and describes their columns.
@@ -317,7 +317,7 @@ final class Tables {
 		 * @param array<int,string> $out   Column names.
 		 * @param string            $table Table name.
 		 */
-		return (array) apply_filters( 'iwiesr_excluded_columns', $out, $table );
+		return (array) apply_filters( 'cokama_sr_excluded_columns', $out, $table );
 	}
 
 	/**
@@ -332,13 +332,13 @@ final class Tables {
 		if ( preg_match( '/^' . $base . '(\d+_)?options$/', $table ) ) {
 			return array(
 				'column' => 'option_name',
-				'like'   => 'iwiesr_',
+				'like'   => 'cokama_sr_',
 			);
 		}
 		if ( $table === $wpdb->base_prefix . 'sitemeta' ) {
 			return array(
 				'column' => 'meta_key',
-				'like'   => 'iwiesr_',
+				'like'   => 'cokama_sr_',
 			);
 		}
 		return null;

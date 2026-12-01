@@ -2,13 +2,13 @@
 /**
  * Undo storage: original values of every changed cell.
  *
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
-namespace IWorksIE\SearchReplace\Database;
+namespace Cokama\SearchReplace\Database;
 
 /**
- * Owns the {base_prefix}iwiesr_backup table.
+ * Owns the {base_prefix}cokama_sr_backup table.
  */
 final class BackupStore {
 
@@ -24,7 +24,7 @@ final class BackupStore {
 	 *
 	 * @var string
 	 */
-	const VERSION_OPTION = 'iwiesr_db_version';
+	const VERSION_OPTION = 'cokama_sr_db_version';
 
 	/**
 	 * Full table name.
@@ -33,7 +33,7 @@ final class BackupStore {
 	 */
 	public static function table() {
 		global $wpdb;
-		return (string) $wpdb->base_prefix . 'iwiesr_backup';
+		return (string) $wpdb->base_prefix . 'cokama_sr_backup';
 	}
 
 	/**

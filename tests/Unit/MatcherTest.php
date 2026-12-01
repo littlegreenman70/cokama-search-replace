@@ -1,12 +1,12 @@
 <?php
 /**
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
-namespace IWorksIE\SearchReplace\Tests\Unit;
+namespace Cokama\SearchReplace\Tests\Unit;
 
-use IWorksIE\SearchReplace\Engine\DomainPairs;
-use IWorksIE\SearchReplace\Engine\Matcher;
+use Cokama\SearchReplace\Engine\DomainPairs;
+use Cokama\SearchReplace\Engine\Matcher;
 use PHPUnit\Framework\TestCase;
 
 final class MatcherTest extends TestCase {

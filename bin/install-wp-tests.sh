@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Install WordPress test suite against local MySQL (database iworks_tests_hc).
+# Install WordPress test suite against local MySQL (database cokama_tests_hc).
 # Usage: bin/install-wp-tests.sh [db_name] [db_user] [db_pass] [db_host] [wp_version]
 set -euo pipefail
 
-DB_NAME="${1:-iworks_tests_hc}"
+DB_NAME="${1:-cokama_tests_hc}"
 DB_USER="${2:-root}"
 DB_PASS="${3:-}"
 DB_HOST="${4:-127.0.0.1}"

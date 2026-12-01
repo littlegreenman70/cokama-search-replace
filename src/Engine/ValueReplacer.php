@@ -2,10 +2,10 @@
 /**
  * Applies a Matcher to one database cell, serialized-safe.
  *
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
-namespace IWorksIE\SearchReplace\Engine;
+namespace Cokama\SearchReplace\Engine;
 
 /**
  * Replaces text in plain values and inside (nested) serialized values.

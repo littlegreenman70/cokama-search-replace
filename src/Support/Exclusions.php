@@ -2,10 +2,10 @@
 /**
  * Preview-row exclusions: which shown cells to leave alone on Apply.
  *
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
-namespace IWorksIE\SearchReplace\Support;
+namespace Cokama\SearchReplace\Support;
 
 /**
  * Builds, validates and matches (table, key, column) exclusion items.

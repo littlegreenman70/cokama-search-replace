@@ -1,6 +1,6 @@
-/* iWorks.ie Search & Replace: plugin-specific styles on top of iwt-core.css. */
+/* Cokama Search & Replace: plugin-specific styles on top of iwt-core.css. */
 
-.iwiesr-card {
+.cokama-sr-card {
 	background: #fff;
 	border: 1px solid #c3c4c7;
 	border-radius: 4px;
@@ -9,53 +9,53 @@
 	max-width: 960px;
 }
 
-.iwiesr-card__title {
+.cokama-sr-card__title {
 	margin: 0 0 12px;
 	font-size: 1.15em;
 }
 
-.iwiesr-field {
+.cokama-sr-field {
 	margin: 0 0 14px;
 }
 
-.iwiesr-field > label:not(.iwiesr-radio),
-.iwiesr-field > legend {
+.cokama-sr-field > label:not(.cokama-sr-radio),
+.cokama-sr-field > legend {
 	display: block;
 	font-weight: 600;
 	margin-bottom: 4px;
 }
 
-.iwiesr-field .description {
+.cokama-sr-field .description {
 	display: block;
 	margin-top: 4px;
 }
 
-.iwiesr-radio {
+.cokama-sr-radio {
 	display: block;
 	margin: 6px 0;
 }
 
-.iwiesr-field .iwiesr-radio .description {
+.cokama-sr-field .cokama-sr-radio .description {
 	margin: 2px 0 0 24px;
 }
 
-.iwiesr-short {
+.cokama-sr-short {
 	background: #fcf9e8;
 	border-left: 4px solid #dba617;
 	padding: 8px 12px;
 }
 
-.iwiesr-advanced summary {
+.cokama-sr-advanced summary {
 	cursor: pointer;
 	font-weight: 600;
 }
 
-.iwiesr-covers ul {
+.cokama-sr-covers ul {
 	list-style: disc;
 	margin-left: 20px;
 }
 
-.iwiesr-picker {
+.cokama-sr-picker {
 	display: grid;
 	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
 	gap: 2px 16px;
@@ -66,7 +66,7 @@
 	border-radius: 4px;
 }
 
-.iwiesr-picker__item {
+.cokama-sr-picker__item {
 	display: flex;
 	align-items: center;
 	gap: 6px;
@@ -74,7 +74,7 @@
 	min-width: 0;
 }
 
-.iwiesr-picker__name {
+.cokama-sr-picker__name {
 	font-family: Consolas, Monaco, monospace;
 	font-size: 12px;
 	overflow: hidden;
@@ -84,49 +84,49 @@
 	min-width: 0;
 }
 
-.iwiesr-picker__size {
+.cokama-sr-picker__size {
 	color: #646970;
 	font-size: 12px;
 	white-space: nowrap;
 }
 
-.iwiesr-picker__count {
+.cokama-sr-picker__count {
 	color: #646970;
 	margin-left: 8px;
 }
 
-.iwiesr-submit .description {
+.cokama-sr-submit .description {
 	margin-left: 8px;
 }
 
-.iwiesr-runner {
+.cokama-sr-runner {
 	max-width: 960px;
 	margin: 0 0 16px;
 }
 
-.iwiesr-errors {
+.cokama-sr-errors {
 	max-width: 960px;
 }
 
-.iwiesr-preview__when {
+.cokama-sr-preview__when {
 	font-weight: 400;
 	color: #646970;
 	font-size: 0.85em;
 	margin-left: 6px;
 }
 
-.iwiesr-preview__summary {
+.cokama-sr-preview__summary {
 	font-size: 1.1em;
 	font-weight: 600;
 }
 
-.iwiesr-skips {
+.cokama-sr-skips {
 	list-style: disc;
 	margin-left: 20px;
 	color: #50575e;
 }
 
-.iwiesr-samples-toolbar {
+.cokama-sr-samples-toolbar {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
@@ -134,57 +134,57 @@
 	margin: 0 0 8px;
 }
 
-.iwiesr-samples-count {
+.cokama-sr-samples-count {
 	color: #50575e;
 }
 
-.iwiesr-samples-hidden {
+.cokama-sr-samples-hidden {
 	flex: 1 1 100%;
 	color: #50575e;
 	font-size: 13px;
 }
 
-.iwiesr-samples {
+.cokama-sr-samples {
 	margin: 0;
 	padding: 0;
 	list-style: none;
-	counter-reset: iwiesr;
+	counter-reset: cokama_sr;
 }
 
-.iwiesr-sample {
+.cokama-sr-sample {
 	border-top: 1px solid #dcdcde;
 	padding: 10px 0;
 	margin: 0;
 }
 
-.iwiesr-sample__meta {
+.cokama-sr-sample__meta {
 	margin: 0 0 6px;
 	color: #50575e;
 	font-size: 12px;
 }
 
-.iwiesr-sample__meta label {
+.cokama-sr-sample__meta label {
 	cursor: pointer;
 }
 
-.iwiesr-sample__tick {
+.cokama-sr-sample__tick {
 	margin-right: 6px;
 	vertical-align: middle;
 }
 
-.iwiesr-sample__diff {
+.cokama-sr-sample__diff {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 8px;
 }
 
-.iwiesr-sample__side {
+.cokama-sr-sample__side {
 	border-radius: 3px;
 	padding: 6px 8px;
 	min-width: 0;
 }
 
-.iwiesr-sample__side code {
+.cokama-sr-sample__side code {
 	display: block;
 	background: transparent;
 	padding: 0;
@@ -193,26 +193,26 @@
 	font-size: 12px;
 }
 
-.iwiesr-sample__side--before {
+.cokama-sr-sample__side--before {
 	background: #fcf0f1;
 }
 
-.iwiesr-sample__side--before mark {
+.cokama-sr-sample__side--before mark {
 	background: #f7c5c9;
 	color: #8a2424;
 	text-decoration: line-through;
 }
 
-.iwiesr-sample__side--after {
+.cokama-sr-sample__side--after {
 	background: #edfaef;
 }
 
-.iwiesr-sample__side--after mark {
+.cokama-sr-sample__side--after mark {
 	background: #b8e6bf;
 	color: #00450c;
 }
 
-.iwiesr-sample__label {
+.cokama-sr-sample__label {
 	display: block;
 	font-size: 11px;
 	text-transform: uppercase;
@@ -221,51 +221,51 @@
 	margin-bottom: 2px;
 }
 
-.iwiesr-removed {
+.cokama-sr-removed {
 	opacity: 0.7;
 }
 
-.iwiesr-ellipsis {
+.cokama-sr-ellipsis {
 	color: #8c8f94;
 }
 
-.iwiesr-apply {
+.cokama-sr-apply {
 	border-top: 1px solid #dcdcde;
 	margin-top: 12px;
 	padding-top: 12px;
 }
 
-.iwiesr-history__actions {
+.cokama-sr-history__actions {
 	white-space: nowrap;
 }
 
-.iwiesr-history__actions .button {
+.cokama-sr-history__actions .button {
 	margin-right: 8px;
 }
 
-.iwiesr-history__actions .button-link {
+.cokama-sr-history__actions .button-link {
 	vertical-align: middle;
 }
 
-.iwiesr-history code {
+.cokama-sr-history code {
 	word-break: break-all;
 }
 
 @media screen and (max-width: 782px) {
-	.iwiesr-sample__diff {
+	.cokama-sr-sample__diff {
 		grid-template-columns: 1fr;
 	}
 
-	.iwiesr-submit .description {
+	.cokama-sr-submit .description {
 		display: block;
 		margin: 8px 0 0;
 	}
 }
 
 /* WordPress button styles set display, which would override the hidden attribute. */
-.iwiesr-runner [hidden],
-.iwiesr-form [hidden],
-[data-iwiesr-runner][hidden],
-[data-iwiesr-errors][hidden] {
+.cokama-sr-runner [hidden],
+.cokama-sr-form [hidden],
+[data-cokama-sr-runner][hidden],
+[data-cokama-sr-errors][hidden] {
 	display: none !important;
 }

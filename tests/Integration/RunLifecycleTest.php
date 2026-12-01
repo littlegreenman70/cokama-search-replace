@@ -2,17 +2,17 @@
 /**
  * Preview, apply and undo against a real WordPress database.
  *
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
-namespace IWorksIE\SearchReplace\Tests\Integration;
+namespace Cokama\SearchReplace\Tests\Integration;
 
-use IWorksIE\SearchReplace\Database\BackupStore;
-use IWorksIE\SearchReplace\Database\Runs;
-use IWorksIE\SearchReplace\Database\Tables;
-use IWorksIE\SearchReplace\Jobs\SearchReplaceJob;
-use IWorksIE\SearchReplace\Support\Pending;
-use IWorksIE\SearchReplace\Support\RunConfig;
+use Cokama\SearchReplace\Database\BackupStore;
+use Cokama\SearchReplace\Database\Runs;
+use Cokama\SearchReplace\Database\Tables;
+use Cokama\SearchReplace\Jobs\SearchReplaceJob;
+use Cokama\SearchReplace\Support\Pending;
+use Cokama\SearchReplace\Support\RunConfig;
 use WP_UnitTestCase;
 
 final class RunLifecycleTest extends WP_UnitTestCase {
@@ -70,8 +70,8 @@ final class RunLifecycleTest extends WP_UnitTestCase {
 				'post_title'   => 'Untouched title',
 			)
 		);
-		update_post_meta( $post_id, 'iwiesr_test_meta', array( 'url' => 'http://old.example/meta', 'n' => 3 ) );
-		update_option( 'iwiesr_test_unrelated', 'x' ); // Own prefix: never edited.
+		update_post_meta( $post_id, 'cokama_sr_test_meta', array( 'url' => 'http://old.example/meta', 'n' => 3 ) );
+		update_option( 'cokama_sr_test_unrelated', 'x' ); // Own prefix: never edited.
 		update_option( 'zz_test_widget', array( 'nested' => serialize( array( 'u' => 'https://old.example' ) ) ) );
 
 		$config = $this->config(
@@ -108,7 +108,7 @@ final class RunLifecycleTest extends WP_UnitTestCase {
 		$run_id = $result['run_id'];
 		$this->assertSame( 3, $result['totals']['cells'] );
 		$this->assertSame( 'Visit https://new.example/page and https://new.example/x', get_post_field( 'post_content', $post_id, 'raw' ) );
-		$meta = get_post_meta( $post_id, 'iwiesr_test_meta', true );
+		$meta = get_post_meta( $post_id, 'cokama_sr_test_meta', true );
 		$this->assertSame( array( 'url' => 'https://new.example/meta', 'n' => 3 ), $meta );
 		$widget = get_option( 'zz_test_widget' );
 		$this->assertSame( array( 'u' => 'https://new.example' ), unserialize( $widget['nested'] ) );
@@ -129,7 +129,7 @@ final class RunLifecycleTest extends WP_UnitTestCase {
 		$this->assertSame( 2, $result['restored'] );
 		$this->assertSame( 1, $result['conflicts'] );
 		$this->assertSame( 'edited later', get_post_field( 'post_content', $post_id, 'raw' ) );
-		$this->assertSame( array( 'url' => 'http://old.example/meta', 'n' => 3 ), get_post_meta( $post_id, 'iwiesr_test_meta', true ) );
+		$this->assertSame( array( 'url' => 'http://old.example/meta', 'n' => 3 ), get_post_meta( $post_id, 'cokama_sr_test_meta', true ) );
 		$this->assertSame( array( 'u' => 'https://old.example' ), unserialize( get_option( 'zz_test_widget' )['nested'] ) );
 		$this->assertSame( Runs::STATUS_PARTIAL_UNDO, Runs::get( $run_id )['status'] );
 		$this->assertSame( 1, BackupStore::stats( $run_id )['rows'], 'conflicting original kept' );
@@ -140,7 +140,7 @@ final class RunLifecycleTest extends WP_UnitTestCase {
 		$user_id = self::factory()->user->create( array( 'user_url' => 'https://zebra.test' ) );
 		$wpdb->update( $wpdb->users, array( 'user_pass' => 'zebrahash' ), array( 'ID' => $user_id ) );
 		$post_id = self::factory()->post->create( array( 'post_content' => 'zebra', 'guid' => 'https://zebra.test/?p=1' ) );
-		update_option( 'iwiesr_canary', 'zebra' );
+		update_option( 'cokama_sr_canary', 'zebra' );
 
 		$config = $this->config(
 			array(
@@ -160,7 +160,7 @@ final class RunLifecycleTest extends WP_UnitTestCase {
 		$this->assertSame( 'https://horse.test', $wpdb->get_var( $wpdb->prepare( "SELECT user_url FROM {$wpdb->users} WHERE ID = %d", $user_id ) ) );
 		$this->assertSame( 'https://zebra.test/?p=1', $wpdb->get_var( $wpdb->prepare( "SELECT guid FROM {$wpdb->posts} WHERE ID = %d", $post_id ) ) );
 		$this->assertSame( 'horse', $wpdb->get_var( $wpdb->prepare( "SELECT post_content FROM {$wpdb->posts} WHERE ID = %d", $post_id ) ) );
-		$this->assertSame( 'zebra', get_option( 'iwiesr_canary' ) );
+		$this->assertSame( 'zebra', get_option( 'cokama_sr_canary' ) );
 	}
 
 	public function test_guids_changed_when_asked() {
@@ -186,7 +186,7 @@ final class RunLifecycleTest extends WP_UnitTestCase {
 	public function test_batches_and_case_insensitive_and_regex() {
 		global $wpdb;
 		add_filter(
-			'iwiesr_batch_size',
+			'cokama_sr_batch_size',
 			static function () {
 				return 10;
 			}
@@ -275,12 +275,12 @@ final class RunLifecycleTest extends WP_UnitTestCase {
 	}
 
 	public function test_apply_skips_excluded_row_and_writes_no_undo() {
-		$keep_id   = self::factory()->post->create( array( 'post_content' => 'iwiesr_excl keep this' ) );
-		$change_id = self::factory()->post->create( array( 'post_content' => 'iwiesr_excl change this' ) );
+		$keep_id   = self::factory()->post->create( array( 'post_content' => 'cokama_sr_excl keep this' ) );
+		$change_id = self::factory()->post->create( array( 'post_content' => 'cokama_sr_excl change this' ) );
 		$config    = $this->config(
 			array(
 				'mode'    => 'plain',
-				'search'  => 'iwiesr_excl',
+				'search'  => 'cokama_sr_excl',
 				'replace' => 'changed',
 			)
 		);
@@ -316,7 +316,7 @@ final class RunLifecycleTest extends WP_UnitTestCase {
 			)
 		);
 
-		$this->assertSame( 'iwiesr_excl keep this', get_post_field( 'post_content', $keep_id, 'raw' ) );
+		$this->assertSame( 'cokama_sr_excl keep this', get_post_field( 'post_content', $keep_id, 'raw' ) );
 		$this->assertSame( 'changed change this', get_post_field( 'post_content', $change_id, 'raw' ) );
 		$this->assertSame( 1, $result['totals']['cells'] );
 		$this->assertSame( 1, BackupStore::stats( $result['run_id'] )['rows'] );
@@ -328,7 +328,7 @@ final class RunLifecycleTest extends WP_UnitTestCase {
 
 	public function test_prune_keeps_last_runs() {
 		add_filter(
-			'iwiesr_keep_runs',
+			'cokama_sr_keep_runs',
 			static function () {
 				return 2;
 			}

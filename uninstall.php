@@ -1,10 +1,10 @@
 <?php
 /**
- * Uninstall cleanup for iWorks.ie Search & Replace.
+ * Uninstall cleanup for Cokama Search & Replace.
  *
- * Removes the undo table and every iwiesr_* option on every site.
+ * Removes the undo table and every cokama_sr_* option on every site.
  *
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
@@ -16,15 +16,15 @@ global $wpdb;
  *
  * @return void
  */
-function iwiesr_uninstall_site() {
+function cokama_sr_uninstall_site() {
 	global $wpdb;
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
 	$names = $wpdb->get_col(
 		$wpdb->prepare(
 			"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
-			$wpdb->esc_like( 'iwiesr_' ) . '%',
-			$wpdb->esc_like( '_transient_iwiesr_' ) . '%',
-			$wpdb->esc_like( '_transient_timeout_iwiesr_' ) . '%'
+			$wpdb->esc_like( 'cokama_sr_' ) . '%',
+			$wpdb->esc_like( '_transient_cokama_sr_' ) . '%',
+			$wpdb->esc_like( '_transient_timeout_cokama_sr_' ) . '%'
 		)
 	);
 	foreach ( (array) $names as $name ) {
@@ -33,31 +33,31 @@ function iwiesr_uninstall_site() {
 }
 
 if ( is_multisite() ) {
-	$iwiesr_sites = get_sites(
+	$cokama_sr_sites = get_sites(
 		array(
 			'fields' => 'ids',
 			'number' => 0,
 		)
 	);
-	foreach ( $iwiesr_sites as $iwiesr_site_id ) {
-		switch_to_blog( (int) $iwiesr_site_id );
-		iwiesr_uninstall_site();
+	foreach ( $cokama_sr_sites as $cokama_sr_site_id ) {
+		switch_to_blog( (int) $cokama_sr_site_id );
+		cokama_sr_uninstall_site();
 		restore_current_blog();
 	}
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
-	$iwiesr_site_options = $wpdb->get_col(
+	$cokama_sr_site_options = $wpdb->get_col(
 		$wpdb->prepare(
 			"SELECT meta_key FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s",
-			$wpdb->esc_like( 'iwiesr_' ) . '%'
+			$wpdb->esc_like( 'cokama_sr_' ) . '%'
 		)
 	);
-	foreach ( (array) $iwiesr_site_options as $iwiesr_site_option ) {
-		delete_site_option( (string) $iwiesr_site_option );
+	foreach ( (array) $cokama_sr_site_options as $cokama_sr_site_option ) {
+		delete_site_option( (string) $cokama_sr_site_option );
 	}
 } else {
-	iwiesr_uninstall_site();
-	delete_site_option( 'iwiesr_db_version' );
+	cokama_sr_uninstall_site();
+	delete_site_option( 'cokama_sr_db_version' );
 }
 
-$iwiesr_table = $wpdb->base_prefix . 'iwiesr_backup';
-$wpdb->query( "DROP TABLE IF EXISTS `{$iwiesr_table}`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table/identifiers are prefixed or quoted; values prepared.
+$cokama_sr_table = $wpdb->base_prefix . 'cokama_sr_backup';
+$wpdb->query( "DROP TABLE IF EXISTS `{$cokama_sr_table}`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table/identifiers are prefixed or quoted; values prepared.

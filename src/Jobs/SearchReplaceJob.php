@@ -2,21 +2,21 @@
 /**
  * The chunked job behind Preview, Apply and Undo.
  *
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
-namespace IWorksIE\SearchReplace\Jobs;
+namespace Cokama\SearchReplace\Jobs;
 
-use IWorksIE\SearchReplace\Database\BackupStore;
-use IWorksIE\SearchReplace\Database\Runs;
-use IWorksIE\SearchReplace\Database\Tables;
-use IWorksIE\SearchReplace\Engine\Matcher;
-use IWorksIE\SearchReplace\Engine\Snippet;
-use IWorksIE\SearchReplace\Engine\ValueReplacer;
-use IWorksIE\SearchReplace\Support\Exclusions;
-use IWorksIE\SearchReplace\Support\Pending;
-use IWorksIE\SearchReplace\Support\RunConfig;
-use IWorksIE\SearchReplace\Vendor\IWorksIE\Core\Jobs\Job;
+use Cokama\SearchReplace\Database\BackupStore;
+use Cokama\SearchReplace\Database\Runs;
+use Cokama\SearchReplace\Database\Tables;
+use Cokama\SearchReplace\Engine\Matcher;
+use Cokama\SearchReplace\Engine\Snippet;
+use Cokama\SearchReplace\Engine\ValueReplacer;
+use Cokama\SearchReplace\Support\Exclusions;
+use Cokama\SearchReplace\Support\Pending;
+use Cokama\SearchReplace\Support\RunConfig;
+use Cokama\SearchReplace\Vendor\Cokama\Core\Jobs\Job;
 
 /**
  * One job id for all three modes, so only one can run at a time.
@@ -27,8 +27,8 @@ final class SearchReplaceJob implements Job {
 	const MODE_PREVIEW   = 'preview';
 	const MODE_APPLY     = 'apply';
 	const MODE_UNDO      = 'undo';
-	const PREVIEW_OPTION = 'iwiesr_last_preview';
-	const FLASH_OPTION   = 'iwiesr_flash';
+	const PREVIEW_OPTION = 'cokama_sr_last_preview';
+	const FLASH_OPTION   = 'cokama_sr_flash';
 
 	/**
 	 * @return string
@@ -51,7 +51,7 @@ final class SearchReplaceJob implements Job {
 				'done'     => true,
 				'error'    => 'expired',
 				'progress' => 0,
-				'message'  => __( 'This request expired. Please try again.', 'iworksie-search-replace' ),
+				'message'  => __( 'This request expired. Please try again.', 'cokama-search-replace' ),
 			);
 		}
 
@@ -68,7 +68,7 @@ final class SearchReplaceJob implements Job {
 				'conflicts' => 0,
 				'failed'    => 0,
 				'progress'  => 0,
-				'message'   => __( 'Starting undo…', 'iworksie-search-replace' ),
+				'message'   => __( 'Starting undo…', 'cokama-search-replace' ),
 			);
 		}
 
@@ -93,7 +93,7 @@ final class SearchReplaceJob implements Job {
 			'skips'      => array(),
 			'exclusions' => isset( $pending['exclusions'] ) && is_array( $pending['exclusions'] ) ? $pending['exclusions'] : array(),
 			'progress'   => 0,
-			'message'    => __( 'Starting…', 'iworksie-search-replace' ),
+			'message'    => __( 'Starting…', 'cokama-search-replace' ),
 			'preview'    => isset( $pending['preview_id'] ) ? (string) $pending['preview_id'] : '',
 		);
 
@@ -258,8 +258,8 @@ final class SearchReplaceJob implements Job {
 		$matcher  = RunConfig::matcher( $config );
 		$replacer = new ValueReplacer( $matcher );
 		$apply    = ( self::MODE_APPLY === $state['mode'] );
-		$batch    = max( 10, (int) apply_filters( 'iwiesr_batch_size', 100 ) );
-		$max_samp = max( 0, (int) apply_filters( 'iwiesr_preview_samples', 200 ) );
+		$batch    = max( 10, (int) apply_filters( 'cokama_sr_batch_size', 100 ) );
+		$max_samp = max( 0, (int) apply_filters( 'cokama_sr_preview_samples', 200 ) );
 		$tables   = (array) $state['tables'];
 		$wrote    = false;
 		$n_tables = count( $tables );
@@ -578,7 +578,7 @@ final class SearchReplaceJob implements Job {
 		$state['progress'] = $state['done'] ? 100 : min( 99, (int) floor( ( (int) $state['seen'] / $total ) * 100 ) );
 		$state['message']  = sprintf(
 			/* translators: 1: values processed, 2: total values */
-			__( 'Restoring original values: %1$s of %2$s…', 'iworksie-search-replace' ),
+			__( 'Restoring original values: %1$s of %2$s…', 'cokama-search-replace' ),
 			number_format_i18n( (int) $state['seen'] ),
 			number_format_i18n( (int) $state['total'] )
 		);
@@ -641,14 +641,14 @@ final class SearchReplaceJob implements Job {
 	private function message( array $state ) {
 		$tables = (array) $state['tables'];
 		if ( ! empty( $state['done'] ) ) {
-			return __( 'Finished.', 'iworksie-search-replace' );
+			return __( 'Finished.', 'cokama-search-replace' );
 		}
 		$current = isset( $tables[ $state['ti'] ] ) ? (string) $tables[ $state['ti'] ] : '';
 		$verb    = ( self::MODE_APPLY === $state['mode'] )
 			/* translators: 1: table name, 2: table number, 3: number of tables */
-			? __( 'Changing %1$s (table %2$d of %3$d)…', 'iworksie-search-replace' )
+			? __( 'Changing %1$s (table %2$d of %3$d)…', 'cokama-search-replace' )
 			/* translators: 1: table name, 2: table number, 3: number of tables */
-			: __( 'Checking %1$s (table %2$d of %3$d)…', 'iworksie-search-replace' );
+			: __( 'Checking %1$s (table %2$d of %3$d)…', 'cokama-search-replace' );
 		return sprintf( $verb, $current, (int) $state['ti'] + 1, count( $tables ) );
 	}
 }

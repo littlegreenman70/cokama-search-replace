@@ -2,13 +2,13 @@
 /**
  * Validates what the user asked for and builds the matcher.
  *
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
-namespace IWorksIE\SearchReplace\Support;
+namespace Cokama\SearchReplace\Support;
 
-use IWorksIE\SearchReplace\Engine\DomainPairs;
-use IWorksIE\SearchReplace\Engine\Matcher;
+use Cokama\SearchReplace\Engine\DomainPairs;
+use Cokama\SearchReplace\Engine\Matcher;
 
 /**
  * Run configuration.
@@ -71,40 +71,40 @@ final class RunConfig {
 		$errors = array();
 		if ( Matcher::MODE_DOMAIN === $mode ) {
 			if ( null === DomainPairs::parse( $config['old_url'] ) ) {
-				$errors[] = __( 'Enter the old address as a full URL, for example https://old-site.com', 'iworksie-search-replace' );
+				$errors[] = __( 'Enter the old address as a full URL, for example https://old-site.com', 'cokama-search-replace' );
 			}
 			if ( null === DomainPairs::parse( $config['new_url'] ) ) {
-				$errors[] = __( 'Enter the new address as a full URL, for example https://new-site.com', 'iworksie-search-replace' );
+				$errors[] = __( 'Enter the new address as a full URL, for example https://new-site.com', 'cokama-search-replace' );
 			}
 			if ( empty( $errors ) && empty( DomainPairs::build( $config['old_url'], $config['new_url'], $config['www'] ) ) ) {
-				$errors[] = __( 'The old and new addresses are the same, so there is nothing to change.', 'iworksie-search-replace' );
+				$errors[] = __( 'The old and new addresses are the same, so there is nothing to change.', 'cokama-search-replace' );
 			}
 		} else {
 			if ( '' === $config['search'] ) {
-				$errors[] = __( 'Enter the text to search for.', 'iworksie-search-replace' );
+				$errors[] = __( 'Enter the text to search for.', 'cokama-search-replace' );
 			} elseif ( strlen( $config['search'] ) > self::MAX_LENGTH || strlen( $config['replace'] ) > self::MAX_LENGTH ) {
-				$errors[] = __( 'Search and replace text must be under 4,096 characters.', 'iworksie-search-replace' );
+				$errors[] = __( 'Search and replace text must be under 4,096 characters.', 'cokama-search-replace' );
 			} elseif ( $config['search'] === $config['replace'] && Matcher::MODE_PLAIN === $mode && 'exact' === $config['case'] ) {
-				$errors[] = __( 'The search and replace text are identical, so nothing would change.', 'iworksie-search-replace' );
+				$errors[] = __( 'The search and replace text are identical, so nothing would change.', 'cokama-search-replace' );
 			} elseif ( Matcher::MODE_PLAIN === $mode && self::is_short( $config['search'] ) && ! $config['short'] ) {
 				$errors[] = sprintf(
 					/* translators: %d: minimum number of characters */
-					__( 'Searches shorter than %d characters often match far more than you expect (for example inside other words). Tick "I understand" to search anyway.', 'iworksie-search-replace' ),
+					__( 'Searches shorter than %d characters often match far more than you expect (for example inside other words). Tick "I understand" to search anyway.', 'cokama-search-replace' ),
 					self::SHORT_SEARCH
 				);
 			}
 			if ( empty( $errors ) ) {
 				$code = self::matcher( $config )->validate();
 				if ( 'invalid_regex' === $code ) {
-					$errors[] = __( 'That regular expression is not valid. Check brackets and special characters, or turn regular expressions off to search for the text exactly as typed.', 'iworksie-search-replace' );
+					$errors[] = __( 'That regular expression is not valid. Check brackets and special characters, or turn regular expressions off to search for the text exactly as typed.', 'cokama-search-replace' );
 				} elseif ( 'empty_match' === $code ) {
-					$errors[] = __( 'That regular expression can match empty text, which would insert the replacement everywhere. Make it more specific.', 'iworksie-search-replace' );
+					$errors[] = __( 'That regular expression can match empty text, which would insert the replacement everywhere. Make it more specific.', 'cokama-search-replace' );
 				}
 			}
 		}
 
 		if ( empty( $tables ) ) {
-			$errors[] = __( 'Choose at least one table.', 'iworksie-search-replace' );
+			$errors[] = __( 'Choose at least one table.', 'cokama-search-replace' );
 		}
 
 		return array(

@@ -2,10 +2,10 @@
 /**
  * Short before/after excerpts for the preview.
  *
- * @package IWorksIE\SearchReplace
+ * @package Cokama\SearchReplace
  */
 
-namespace IWorksIE\SearchReplace\Engine;
+namespace Cokama\SearchReplace\Engine;
 
 /**
  * Cuts a window around the first match and splits it into highlighted segments.

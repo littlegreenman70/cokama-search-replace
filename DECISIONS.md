@@ -2,6 +2,7 @@
 
 | Date (Europe/Dublin) | Decision | Reason |
 |----------------------|----------|--------|
+| 2026-12-01 | Rename to Cokama Search & Replace 1.2.20 (`cokama-search-replace`). | wordpress.org pending review: iWorks.ie overlaps another publisher. |
 | 2026-11-26 | Built directly by Claude (not via a Cursor prompt), same structure as `iworksie-health-check` | Cormac's request for this plugin. |
 | 2026-11-26 | Code written to PHP 7.4 syntax (no union types, `match`, named args, nullsafe, `str_contains`, enums, readonly, constructor promotion); docblock types like Health Check | Plugin declares PHP 7.4+; shared hosts. Checked with PHPCompatibilityWP `7.4-` and real PHP 7.4 test runs. |
 | 2026-11-26 | Serialized data is edited by a small parser (`SerializedWalker`) instead of unserialize → replace → serialize | Never instantiates objects (no `__wakeup`/`__destruct` gadget risk), keeps objects of classes that are not loaded intact, preserves private/protected property names and `C:` payloads byte-for-byte. The result is still checked with `unserialize(..., ['allowed_classes' => false])` before writing; unreadable data is skipped and reported. |
