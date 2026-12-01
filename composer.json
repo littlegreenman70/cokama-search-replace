@@ -11,7 +11,7 @@
 	],
 	"require": {
 		"php": ">=7.4",
-		"cokama/tools-core": "^1.3 || @dev"
+		"cokama/tools-core": "^1.3"
 	},
 	"require-dev": {
 		"brianhenryie/strauss": "^0.32",
