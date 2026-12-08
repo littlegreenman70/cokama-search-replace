@@ -51,3 +51,8 @@
 - Version set to 1.2.19 across header, constant, Stable tag, pot and changelog for this release pass.
 
 | 2026-11-29 | Pass `site_page_url` and `service_line` into tools-core 1.2.0 footer. | Links each plugin screen to its live iworks.ie /wp-tools/ page with UTM. |
+
+| 2026-12-08 | Prompt 20: Sanitize::term for search/replace (core text sanitisers would alter searchable literals). Nonces at handler tops. SQL via %i. SerializedWalker for validation. | wordpress.org review + suite-wide suppression purge. |
+
+| 2026-12-08 | Keyset pagination supports at most two key columns (static `$wpdb->prepare` shapes); wider keys skip the table. | WPCS cannot verify placeholder counts when `%i` is mixed with `array_fill`/splat; WordPress core tables use 1-column keys. |
+| 2026-12-08 | `fetch()` no longer SQL-prefilters with LIKE; Matcher still matches in PHP. | Same WPCS limit on dynamic `%i LIKE %s` lists. |

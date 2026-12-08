@@ -11,6 +11,12 @@
 $root = dirname( __DIR__ );
 chdir( $root );
 
+passthru( 'bash bin/check-suppressions.sh .', $supp_code );
+if ( 0 !== $supp_code ) {
+	fwrite( STDERR, "Forbidden PHPCS suppressions found; refusing to build.\n" );
+	exit( $supp_code );
+}
+
 if ( ! is_readable( $root . '/vendor/bin/strauss' ) ) {
 	fwrite( STDERR, "Run composer install (with dev deps) before composer build.\n" );
 	exit( 1 );

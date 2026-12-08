@@ -13,6 +13,7 @@ use Cokama\SearchReplace\Jobs\SearchReplaceJob;
 use Cokama\SearchReplace\Support\Exclusions;
 use Cokama\SearchReplace\Support\Pending;
 use Cokama\SearchReplace\Support\RunConfig;
+use Cokama\SearchReplace\Support\Sanitize;
 use Cokama\SearchReplace\Vendor\Cokama\Core\Core;
 
 /**
@@ -38,18 +39,39 @@ final class Ajax {
 	 * @return void
 	 */
 	public function hooks() {
+		add_action( 'admin_init', array( $this, 'register_settings' ) );
 		add_action( 'wp_ajax_cokama_sr_prepare', array( $this, 'prepare' ) );
 		add_action( 'wp_ajax_cokama_sr_discard', array( $this, 'discard' ) );
 		add_action( 'wp_ajax_cokama_sr_delete_run', array( $this, 'delete_run' ) );
 	}
 
 	/**
-	 * Nonce + capability.
+	 * Register the search/replace term sanitiser with the Settings API.
+	 *
+	 * Nothing is stored under this option name; it only declares the callback
+	 * so sanitize_option() can apply it.
+	 *
+	 * @return void
+	 */
+	public function register_settings() {
+		register_setting(
+			'cokama_sr',
+			'cokama_sr_search_term',
+			array(
+				'type'              => 'string',
+				'sanitize_callback' => array( Sanitize::class, 'term' ),
+				'show_in_rest'      => false,
+				'default'           => '',
+			)
+		);
+	}
+
+	/**
+	 * Capability check (nonce is verified at the top of each handler).
 	 *
 	 * @return void
 	 */
 	private function guard() {
-		check_ajax_referer( self::NONCE, 'nonce' );
 		if ( ! current_user_can( (string) $this->core->config( 'capability' ) ) ) {
 			wp_send_json_error( array( 'messages' => array( __( 'Sorry, you are not allowed to do that.', 'cokama-search-replace' ) ) ), 403 );
 		}
@@ -72,25 +94,45 @@ final class Ajax {
 	 * @return void
 	 */
 	public function prepare() {
+		check_ajax_referer( self::NONCE, 'nonce' );
 		$this->guard();
 
 		if ( $this->job_running() ) {
 			wp_send_json_error( array( 'messages' => array( __( 'Another run is still in progress. Resume or stop it first.', 'cokama-search-replace' ) ) ), 409 );
 		}
 
-		// phpcs:disable WordPress.Security.NonceVerification.Missing -- verified in guard().
 		$what = isset( $_POST['what'] ) ? sanitize_key( wp_unslash( $_POST['what'] ) ) : '';
 
 		if ( SearchReplaceJob::MODE_PREVIEW === $what ) {
-			$input = array();
-			foreach ( array( 'mode', 'search', 'replace', 'case', 'old_url', 'new_url', 'www', 'guids', 'confirm_short' ) as $field ) {
+			$input          = array();
+			$key_fields     = array( 'mode', 'case', 'www', 'guids', 'confirm_short' );
+			$term_fields    = array( 'search', 'replace' );
+			$address_fields = array( 'old_url', 'new_url' );
+
+			foreach ( $key_fields as $field ) {
 				if ( isset( $_POST[ $field ] ) && is_scalar( $_POST[ $field ] ) ) {
-					// Search/replace text is matched byte-for-byte, so it is deliberately not sanitised; it is validated in RunConfig and escaped on output.
-					$input[ $field ] = wp_unslash( (string) $_POST[ $field ] ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+					$input[ $field ] = sanitize_key( wp_unslash( (string) $_POST[ $field ] ) );
 				}
 			}
-			$input['tables'] = isset( $_POST['tables'] ) && is_array( $_POST['tables'] ) ? array_map( 'sanitize_text_field', wp_unslash( $_POST['tables'] ) ) : array();
-			// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+			foreach ( $term_fields as $field ) {
+				if ( isset( $_POST[ $field ] ) && is_scalar( $_POST[ $field ] ) ) {
+					$input[ $field ] = sanitize_option( 'cokama_sr_search_term', wp_unslash( (string) $_POST[ $field ] ) );
+					if ( Sanitize::$last_invalid_utf8 ) {
+						$input['_invalid_utf8'] = true;
+					}
+				}
+			}
+
+			foreach ( $address_fields as $field ) {
+				if ( isset( $_POST[ $field ] ) && is_scalar( $_POST[ $field ] ) ) {
+					$input[ $field ] = sanitize_text_field( wp_unslash( (string) $_POST[ $field ] ) );
+				}
+			}
+
+			$input['tables'] = isset( $_POST['tables'] ) && is_array( $_POST['tables'] )
+				? array_map( 'sanitize_text_field', wp_unslash( $_POST['tables'] ) )
+				: array();
 
 			$built = RunConfig::from_input( $input, Tables::available_names() );
 			if ( ! empty( $built['errors'] ) ) {
@@ -107,7 +149,6 @@ final class Ajax {
 		}
 
 		if ( SearchReplaceJob::MODE_APPLY === $what ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in guard().
 			$preview_id = isset( $_POST['preview_id'] ) ? sanitize_key( wp_unslash( $_POST['preview_id'] ) ) : '';
 			$preview    = get_option( SearchReplaceJob::PREVIEW_OPTION, null );
 			if ( ! is_array( $preview ) || '' === $preview_id || ! hash_equals( (string) $preview['id'], $preview_id ) ) {
@@ -116,7 +157,9 @@ final class Ajax {
 			if ( empty( $preview['totals']['cells'] ) ) {
 				wp_send_json_error( array( 'messages' => array( __( 'The preview found nothing to change.', 'cokama-search-replace' ) ) ), 400 );
 			}
-			$raw_exclude = isset( $_POST['exclude'] ) && is_array( $_POST['exclude'] ) ? wp_unslash( $_POST['exclude'] ) : array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- each item is sanitised below.
+			$raw_exclude = isset( $_POST['exclude'] ) && is_array( $_POST['exclude'] )
+				? map_deep( wp_unslash( $_POST['exclude'] ), 'sanitize_text_field' )
+				: array();
 			$items       = array();
 			foreach ( $raw_exclude as $row ) {
 				if ( ! is_array( $row ) ) {
@@ -156,7 +199,6 @@ final class Ajax {
 		}
 
 		if ( SearchReplaceJob::MODE_UNDO === $what ) {
-			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in guard().
 			$run_id = isset( $_POST['run_id'] ) ? sanitize_key( wp_unslash( $_POST['run_id'] ) ) : '';
 			$run    = Runs::get( $run_id );
 			if ( null === $run || Runs::STATUS_UNDONE === $run['status'] ) {
@@ -181,6 +223,7 @@ final class Ajax {
 	 * @return void
 	 */
 	public function discard() {
+		check_ajax_referer( self::NONCE, 'nonce' );
 		$this->guard();
 		delete_option( SearchReplaceJob::PREVIEW_OPTION );
 		wp_send_json_success();
@@ -192,11 +235,11 @@ final class Ajax {
 	 * @return void
 	 */
 	public function delete_run() {
+		check_ajax_referer( self::NONCE, 'nonce' );
 		$this->guard();
 		if ( $this->job_running() ) {
 			wp_send_json_error( array( 'messages' => array( __( 'Wait for the current run to finish first.', 'cokama-search-replace' ) ) ), 409 );
 		}
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in guard().
 		$run_id = isset( $_POST['run_id'] ) ? sanitize_key( wp_unslash( $_POST['run_id'] ) ) : '';
 		if ( null === Runs::get( $run_id ) ) {
 			wp_send_json_error( array( 'messages' => array( __( 'That run no longer exists.', 'cokama-search-replace' ) ) ), 404 );

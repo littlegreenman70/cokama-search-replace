@@ -44,6 +44,9 @@ jobs:
       - name: PHPCS
         run: composer lint
 
+      - name: Forbidden suppressions
+        run: bash bin/check-suppressions.sh .
+
       - name: PHPStan
         run: composer analyse
 

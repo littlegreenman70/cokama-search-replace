@@ -46,7 +46,8 @@ final class Tables {
 		global $wpdb;
 
 		$prefix = (string) $wpdb->prefix;
-		$rows   = $wpdb->get_results( $wpdb->prepare( 'SHOW TABLE STATUS LIKE %s', $wpdb->esc_like( (string) $wpdb->base_prefix ) . '%' ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table/identifiers are prefixed or quoted; values prepared.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- table discovery is the plugin's job.
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SHOW TABLE STATUS LIKE %s', $wpdb->esc_like( (string) $wpdb->base_prefix ) . '%' ), ARRAY_A );
 		if ( ! is_array( $rows ) ) {
 			return array();
 		}
@@ -194,9 +195,10 @@ final class Tables {
 			return self::$describe_cache[ $cache_key ];
 		}
 
-		$quoted  = self::quote( $table );
-		$columns = $wpdb->get_results( "SHOW FULL COLUMNS FROM {$quoted}", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table/identifiers are prefixed or quoted; values prepared.
-		$keys    = $wpdb->get_results( "SHOW KEYS FROM {$quoted}", ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table/identifiers are prefixed or quoted; values prepared.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- describe columns of a whitelisted table.
+		$columns = $wpdb->get_results( $wpdb->prepare( 'SHOW FULL COLUMNS FROM %i', $table ), ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- describe keys of a whitelisted table.
+		$keys = $wpdb->get_results( $wpdb->prepare( 'SHOW KEYS FROM %i', $table ), ARRAY_A );
 
 		$info = array(
 			'key'         => array(),
@@ -276,7 +278,9 @@ final class Tables {
 		}
 		if ( isset( $indexes['PRIMARY'] ) ) {
 			ksort( $indexes['PRIMARY'] );
-			return array_values( $indexes['PRIMARY'] );
+			$primary = array_values( $indexes['PRIMARY'] );
+			// Fetch/undo use static prepare() shapes for at most two key columns.
+			return count( $primary ) <= 2 ? $primary : array();
 		}
 		foreach ( $indexes as $cols ) {
 			ksort( $cols );
@@ -288,7 +292,8 @@ final class Tables {
 				}
 			}
 			if ( $ok ) {
-				return array_values( $cols );
+				$chosen = array_values( $cols );
+				return count( $chosen ) <= 2 ? $chosen : array();
 			}
 		}
 		return array();
@@ -342,26 +347,6 @@ final class Tables {
 			);
 		}
 		return null;
-	}
-
-	/**
-	 * Backtick-quote an identifier.
-	 *
-	 * @param string $name Identifier.
-	 * @return string
-	 */
-	public static function quote( $name ) {
-		return '`' . str_replace( '`', '``', (string) $name ) . '`';
-	}
-
-	/**
-	 * Backtick-quote an identifier for use inside a $wpdb->prepare() query string.
-	 *
-	 * @param string $name Identifier.
-	 * @return string
-	 */
-	public static function quote_p( $name ) {
-		return str_replace( '%', '%%', self::quote( $name ) );
 	}
 
 	/**

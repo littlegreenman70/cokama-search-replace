@@ -3,7 +3,7 @@
  * Plugin Name:       Cokama Search & Replace
  * Plugin URI:        https://cokama.com/tools/search-replace/
  * Description:       Search and replace across your database with a free row-by-row preview, a Change domain preset, serialized-safe editing and one-click undo.
- * Version:           1.2.20
+ * Version:           1.2.21
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Author:            iWorks Ireland
@@ -18,7 +18,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'COKAMA_SR_VERSION', '1.2.20' );
+define( 'COKAMA_SR_VERSION', '1.2.21' );
 define( 'COKAMA_SR_FILE', __FILE__ );
 define( 'COKAMA_SR_PATH', plugin_dir_path( __FILE__ ) );
 define( 'COKAMA_SR_URL', plugin_dir_url( __FILE__ ) );

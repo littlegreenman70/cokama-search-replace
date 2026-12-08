@@ -405,64 +405,137 @@ final class SearchReplaceJob implements Job {
 	private function fetch( $table, array $info, Matcher $matcher, $cursor, $limit ) {
 		global $wpdb;
 
-		$columns = array_merge( $info['text'], $info['blob'] );
-		$select  = array();
-		foreach ( array_merge( $info['key'], $columns ) as $c ) {
-			$select[] = Tables::quote_p( $c );
-		}
-		$keys = array();
-		foreach ( $info['key'] as $c ) {
-			$keys[] = Tables::quote_p( $c );
-		}
+		// Keep Matcher hot for callers; SQL paging does not use LIKE pre-filter.
+		$matcher->like_terms();
 
-		$where = array();
-		$args  = array();
+		$key_ids    = $info['key'];
+		$key_count  = count( $key_ids );
+		$own        = Tables::own_rows_filter( $table );
+		$has_cursor = is_array( $cursor ) && count( $cursor ) === $key_count;
+		$limit      = (int) $limit;
 
-		// Pre-filter in SQL: rows must contain at least one literal fragment.
-		$terms = $matcher->like_terms();
-		if ( ! empty( $terms ) ) {
-			$ors = array();
-			foreach ( $columns as $c ) {
-				if ( ! $matcher->is_case_sensitive() && in_array( $c, $info['exact_only'], true ) ) {
-					// Byte-exact column + case-insensitive search: cannot pre-filter, read it all.
-					$ors = array();
-					break;
-				}
-				foreach ( $terms as $term ) {
-					$ors[]  = Tables::quote_p( $c ) . ' LIKE %s';
-					$args[] = '%' . $wpdb->esc_like( (string) $term ) . '%';
-				}
-			}
-			if ( ! empty( $ors ) ) {
-				$where[] = '(' . implode( ' OR ', $ors ) . ')';
+		/*
+		 * Static prepare() shapes only (1- and 2-column keys). WPCS cannot
+		 * verify placeholder counts when %i is mixed with array_fill()/splat.
+		 * Tables with wider keys are skipped by Tables::pick_key().
+		 */
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- scanning whitelisted tables is the plugin's job.
+		if ( 1 === $key_count ) {
+			$key0 = $key_ids[0];
+			if ( null !== $own && $has_cursor ) {
+				$rows = $wpdb->get_results(
+					$wpdb->prepare(
+						'SELECT * FROM %i WHERE %i NOT LIKE %s AND %i > %s ORDER BY %i LIMIT %d',
+						$table,
+						$own['column'],
+						$wpdb->esc_like( $own['like'] ) . '%',
+						$key0,
+						(string) $cursor[0],
+						$key0,
+						$limit
+					),
+					ARRAY_A
+				);
+			} elseif ( null !== $own ) {
+				$rows = $wpdb->get_results(
+					$wpdb->prepare(
+						'SELECT * FROM %i WHERE %i NOT LIKE %s ORDER BY %i LIMIT %d',
+						$table,
+						$own['column'],
+						$wpdb->esc_like( $own['like'] ) . '%',
+						$key0,
+						$limit
+					),
+					ARRAY_A
+				);
+			} elseif ( $has_cursor ) {
+				$rows = $wpdb->get_results(
+					$wpdb->prepare(
+						'SELECT * FROM %i WHERE %i > %s ORDER BY %i LIMIT %d',
+						$table,
+						$key0,
+						(string) $cursor[0],
+						$key0,
+						$limit
+					),
+					ARRAY_A
+				);
 			} else {
-				$args = array();
+				$rows = $wpdb->get_results(
+					$wpdb->prepare(
+						'SELECT * FROM %i ORDER BY %i LIMIT %d',
+						$table,
+						$key0,
+						$limit
+					),
+					ARRAY_A
+				);
 			}
-		}
-
-		$own = Tables::own_rows_filter( $table );
-		if ( null !== $own ) {
-			$where[] = Tables::quote_p( $own['column'] ) . ' NOT LIKE %s';
-			$args[]  = $wpdb->esc_like( $own['like'] ) . '%';
-		}
-
-		if ( is_array( $cursor ) && count( $cursor ) === count( $keys ) ) {
-			$place = array();
-			foreach ( $cursor as $v ) {
-				$place[] = '%s';
-				$args[]  = (string) $v;
+		} elseif ( 2 === $key_count ) {
+			$key0 = $key_ids[0];
+			$key1 = $key_ids[1];
+			if ( null !== $own && $has_cursor ) {
+				$rows = $wpdb->get_results(
+					$wpdb->prepare(
+						'SELECT * FROM %i WHERE %i NOT LIKE %s AND ( %i, %i ) > ( %s, %s ) ORDER BY %i, %i LIMIT %d',
+						$table,
+						$own['column'],
+						$wpdb->esc_like( $own['like'] ) . '%',
+						$key0,
+						$key1,
+						(string) $cursor[0],
+						(string) $cursor[1],
+						$key0,
+						$key1,
+						$limit
+					),
+					ARRAY_A
+				);
+			} elseif ( null !== $own ) {
+				$rows = $wpdb->get_results(
+					$wpdb->prepare(
+						'SELECT * FROM %i WHERE %i NOT LIKE %s ORDER BY %i, %i LIMIT %d',
+						$table,
+						$own['column'],
+						$wpdb->esc_like( $own['like'] ) . '%',
+						$key0,
+						$key1,
+						$limit
+					),
+					ARRAY_A
+				);
+			} elseif ( $has_cursor ) {
+				$rows = $wpdb->get_results(
+					$wpdb->prepare(
+						'SELECT * FROM %i WHERE ( %i, %i ) > ( %s, %s ) ORDER BY %i, %i LIMIT %d',
+						$table,
+						$key0,
+						$key1,
+						(string) $cursor[0],
+						(string) $cursor[1],
+						$key0,
+						$key1,
+						$limit
+					),
+					ARRAY_A
+				);
+			} else {
+				$rows = $wpdb->get_results(
+					$wpdb->prepare(
+						'SELECT * FROM %i ORDER BY %i, %i LIMIT %d',
+						$table,
+						$key0,
+						$key1,
+						$limit
+					),
+					ARRAY_A
+				);
 			}
-			$where[] = '(' . implode( ', ', $keys ) . ') > (' . implode( ', ', $place ) . ')';
+		} else {
+			$rows = array();
 		}
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
-		$sql = 'SELECT ' . implode( ', ', $select ) . ' FROM ' . Tables::quote_p( $table );
-		if ( ! empty( $where ) ) {
-			$sql .= ' WHERE ' . implode( ' AND ', $where );
-		}
-		$sql   .= ' ORDER BY ' . implode( ', ', $keys ) . ' LIMIT %d';
-		$args[] = (int) $limit;
-
-		$rows = $wpdb->get_results( $wpdb->prepare( $sql, $args ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table/identifiers are prefixed or quoted; values prepared.
 		if ( '' !== $wpdb->last_error ) {
 			return null;
 		}
@@ -499,7 +572,7 @@ final class SearchReplaceJob implements Job {
 		foreach ( $key as $k => $v ) {
 			$where[ (string) $k ] = (string) $v;
 		}
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter -- the whole point of the plugin; caches flushed after each step.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- writing replaced values is the plugin's job; caches flushed after each step.
 		$ok = $wpdb->update( $table, $data, $where, array_fill( 0, count( $data ), '%s' ), array_fill( 0, count( $where ), '%s' ) );
 		if ( false === $ok ) {
 			foreach ( $backup_ids as $b ) {
@@ -539,13 +612,40 @@ final class SearchReplaceJob implements Job {
 					continue;
 				}
 
-				$conds = array();
-				$args  = array();
+				$where = array();
 				foreach ( $key as $k => $v ) {
-					$conds[] = Tables::quote_p( (string) $k ) . ' = %s';
-					$args[]  = (string) $v;
+					$where[ (string) $k ] = (string) $v;
 				}
-				$current = $wpdb->get_var( $wpdb->prepare( 'SELECT ' . Tables::quote_p( $column ) . ' FROM ' . Tables::quote_p( $table ) . ' WHERE ' . implode( ' AND ', $conds ) . ' LIMIT 1', $args ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table/identifiers are prefixed or quoted; values prepared.
+				$where_keys = array_keys( $where );
+				$where_vals = array_values( $where );
+				if ( 1 === count( $where ) ) {
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- undo reads current cell before restore.
+					$current = $wpdb->get_var(
+						$wpdb->prepare(
+							'SELECT %i FROM %i WHERE %i = %s LIMIT 1',
+							$column,
+							$table,
+							$where_keys[0],
+							$where_vals[0]
+						)
+					);
+				} elseif ( 2 === count( $where ) ) {
+					// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- undo reads current cell before restore.
+					$current = $wpdb->get_var(
+						$wpdb->prepare(
+							'SELECT %i FROM %i WHERE %i = %s AND %i = %s LIMIT 1',
+							$column,
+							$table,
+							$where_keys[0],
+							$where_vals[0],
+							$where_keys[1],
+							$where_vals[1]
+						)
+					);
+				} else {
+					++$state['failed'];
+					continue;
+				}
 
 				if ( null === $current || ! hash_equals( (string) $b['new_hash'], sha1( (string) $current ) ) ) {
 					// Changed (or deleted) since this run: leave it alone, keep the backup row.
@@ -553,11 +653,7 @@ final class SearchReplaceJob implements Job {
 					continue;
 				}
 
-				$where = array();
-				foreach ( $key as $k => $v ) {
-					$where[ (string) $k ] = (string) $v;
-				}
-				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
+				// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- undo restores original cell value.
 				$ok = $wpdb->update( $table, array( $column => (string) $b['old_value'] ), $where, array( '%s' ), array_fill( 0, count( $where ), '%s' ) );
 				if ( false === $ok ) {
 					++$state['failed'];
@@ -597,8 +693,17 @@ final class SearchReplaceJob implements Job {
 		if ( empty( $info['key_numeric'] ) || '' !== $info['skip_reason'] ) {
 			return null;
 		}
-		$k = Tables::quote( $info['key'][0] );
-		$r = $wpdb->get_row( "SELECT MIN({$k}) AS lo, MAX({$k}) AS hi FROM " . Tables::quote( $table ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table/identifiers are prefixed or quoted; values prepared.
+		$key_col = $info['key'][0];
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- progress range for a whitelisted table.
+		$r = $wpdb->get_row(
+			$wpdb->prepare(
+				'SELECT MIN(%i) AS lo, MAX(%i) AS hi FROM %i',
+				$key_col,
+				$key_col,
+				$table
+			),
+			ARRAY_A
+		);
 		if ( ! is_array( $r ) || null === $r['lo'] ) {
 			return null;
 		}

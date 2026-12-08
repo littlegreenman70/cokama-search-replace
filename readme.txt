@@ -4,21 +4,21 @@ Tags: search replace, migration, change domain, database, serialized
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.20
+Stable tag: 1.2.21
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Search and replace in your database with a free row-by-row preview, a Change domain preset and one-click undo. Nothing locked behind a Pro version.
+Search and replace in your database with a row-by-row preview, a Change domain preset and one-click undo.
 
 == Description ==
 
-Most search and replace plugins show you a count and ask you to trust them, then offer no way back. This one shows you every change first and lets you undo any run.
+Cokama Search & Replace shows you every change before anything is written, and lets you undo any run.
 
-**See every change before it happens (free).** Preview is not optional and not a paid extra: you get a row-by-row list with the table, column and row, and the text before and after with the match highlighted. Nothing is written until you click Apply.
+**See every change before it happens (free).** Preview is built in: you get a row-by-row list with the table, column and row, and the text before and after with the match highlighted. Nothing is written until you click Apply.
 
 **Undo any run with one click.** Before a value is changed, its original is saved. The History & undo tab lists your recent runs with an Undo button. If a value was edited again after your run, Undo leaves it alone so newer work is never overwritten.
 
-**Change domain, done properly.** Moving a site or switching to https? Enter the old and new address and it finds every form the old one is stored in:
+**Change domain preset.** Moving a site or switching to https? Enter the old and new address and it finds every form the old one is stored in:
 
 * http://, https:// and protocol-relative //old-site.com links
 * JSON-escaped links (https:\/\/old-site.com) used by blocks and page builders
@@ -53,7 +53,7 @@ Need a custom plugin? iWorks Ireland builds them: https://cokama.com/contact-us
 
 Any tool that edits the database can, which is why this one makes you preview first and saves the original of every value it changes. You can undo a run from History & undo. For big changes on a live site, take a full database backup too.
 
-= Is the preview really free? =
+= Is the preview free? =
 
 Yes. There is no Pro version. Preview, undo, Change domain and regular expressions are all included.
 
@@ -82,7 +82,8 @@ No. It makes no external HTTP requests and collects no analytics.
 
 == Changelog ==
 
-= 1.2.20 =
+= 1.2.21 =
+* Stricter input sanitising and safer database queries. Readme wording.
 * Renamed to Cokama Search & Replace. Improved file path handling and output escaping.
 * Plugin links now point to cokama.com.
 
@@ -96,8 +97,8 @@ No. It makes no external HTTP requests and collects no analytics.
 
 == Upgrade Notice ==
 
-= 1.2.20 =
-Renamed to Cokama Search & Replace. Improved file path handling and output escaping. Plugin links now point to cokama.com.
+= 1.2.21 =
+Stricter input sanitising and safer database queries. Readme wording.
 
 = 1.2.19 =
 Untick individual changes in the preview to leave them alone. Short-search confirmation stays ticked after preview. Version 1.2.19 for wordpress.org.

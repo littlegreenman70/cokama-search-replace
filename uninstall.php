@@ -18,10 +18,11 @@ global $wpdb;
  */
 function cokama_sr_uninstall_site() {
 	global $wpdb;
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- uninstall enumerates own options.
 	$names = $wpdb->get_col(
 		$wpdb->prepare(
-			"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
+			'SELECT option_name FROM %i WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s',
+			$wpdb->options,
 			$wpdb->esc_like( 'cokama_sr_' ) . '%',
 			$wpdb->esc_like( '_transient_cokama_sr_' ) . '%',
 			$wpdb->esc_like( '_transient_timeout_cokama_sr_' ) . '%'
@@ -44,10 +45,11 @@ if ( is_multisite() ) {
 		cokama_sr_uninstall_site();
 		restore_current_blog();
 	}
-	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- uninstall enumerates own sitemeta.
 	$cokama_sr_site_options = $wpdb->get_col(
 		$wpdb->prepare(
-			"SELECT meta_key FROM {$wpdb->sitemeta} WHERE meta_key LIKE %s",
+			'SELECT meta_key FROM %i WHERE meta_key LIKE %s',
+			$wpdb->sitemeta,
 			$wpdb->esc_like( 'cokama_sr_' ) . '%'
 		)
 	);
@@ -60,4 +62,5 @@ if ( is_multisite() ) {
 }
 
 $cokama_sr_table = $wpdb->base_prefix . 'cokama_sr_backup';
-$wpdb->query( "DROP TABLE IF EXISTS `{$cokama_sr_table}`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table/identifiers are prefixed or quoted; values prepared.
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- uninstall drops own custom table.
+$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $cokama_sr_table ) );

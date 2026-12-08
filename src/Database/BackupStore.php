@@ -81,7 +81,8 @@ final class BackupStore {
 	public static function exists() {
 		global $wpdb;
 		$table = self::table();
-		return $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table/identifiers are prefixed or quoted; values prepared.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own custom table existence check.
+		return $table === $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $table ) ) );
 	}
 
 	/**
@@ -97,20 +98,21 @@ final class BackupStore {
 	 */
 	public static function add( $run_id, $table, $column, array $row_key, $old_value, $new_value ) {
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, PluginCheck.Security.DirectDB.UnescapedDBParameter
-		$ok = $wpdb->insert(
-			self::table(),
-			array(
-				'run_id'      => (string) $run_id,
-				'table_name'  => (string) $table,
-				'column_name' => (string) $column,
-				'row_key'     => (string) wp_json_encode( $row_key ),
-				'old_value'   => (string) $old_value,
-				'new_hash'    => sha1( (string) $new_value ),
-			),
-			array( '%s', '%s', '%s', '%s', '%s', '%s' )
+		$backup = self::table();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own custom undo table.
+		$ok = $wpdb->query(
+			$wpdb->prepare(
+				'INSERT INTO %i (run_id, table_name, column_name, row_key, old_value, new_hash) VALUES (%s, %s, %s, %s, %s, %s)',
+				$backup,
+				(string) $run_id,
+				(string) $table,
+				(string) $column,
+				(string) wp_json_encode( $row_key ),
+				(string) $old_value,
+				sha1( (string) $new_value )
+			)
 		);
-		return $ok ? (int) $wpdb->insert_id : 0;
+		return false !== $ok ? (int) $wpdb->insert_id : 0;
 	}
 
 	/**
@@ -121,8 +123,9 @@ final class BackupStore {
 	 */
 	public static function delete_row( $id ) {
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
-		$wpdb->delete( self::table(), array( 'id' => (int) $id ), array( '%d' ) );
+		$backup = self::table();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own custom undo table.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE id = %d', $backup, (int) $id ) );
 	}
 
 	/**
@@ -135,8 +138,18 @@ final class BackupStore {
 	 */
 	public static function batch( $run_id, $after, $limit ) {
 		global $wpdb;
-		$table = self::table();
-		$rows  = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$table} WHERE run_id = %s AND id > %d ORDER BY id ASC LIMIT %d", $run_id, (int) $after, (int) $limit ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table/identifiers are prefixed or quoted; values prepared.
+		$backup = self::table();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own custom undo table.
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT * FROM %i WHERE run_id = %s AND id > %d ORDER BY id ASC LIMIT %d',
+				$backup,
+				$run_id,
+				(int) $after,
+				(int) $limit
+			),
+			ARRAY_A
+		);
 		return is_array( $rows ) ? $rows : array();
 	}
 
@@ -148,8 +161,16 @@ final class BackupStore {
 	 */
 	public static function stats( $run_id ) {
 		global $wpdb;
-		$table = self::table();
-		$row   = $wpdb->get_row( $wpdb->prepare( "SELECT COUNT(*) AS n, COALESCE(SUM(LENGTH(old_value)),0) AS b FROM {$table} WHERE run_id = %s", $run_id ), ARRAY_A ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table/identifiers are prefixed or quoted; values prepared.
+		$backup = self::table();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own custom undo table.
+		$row = $wpdb->get_row(
+			$wpdb->prepare(
+				'SELECT COUNT(*) AS n, COALESCE(SUM(LENGTH(old_value)),0) AS b FROM %i WHERE run_id = %s',
+				$backup,
+				$run_id
+			),
+			ARRAY_A
+		);
 		return array(
 			'rows'  => is_array( $row ) ? (int) $row['n'] : 0,
 			'bytes' => is_array( $row ) ? (int) $row['b'] : 0,
@@ -164,8 +185,9 @@ final class BackupStore {
 	 */
 	public static function delete_run( $run_id ) {
 		global $wpdb;
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching, PluginCheck.Security.DirectDB.UnescapedDBParameter
-		$wpdb->delete( self::table(), array( 'run_id' => (string) $run_id ), array( '%s' ) );
+		$backup = self::table();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- own custom undo table.
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i WHERE run_id = %s', $backup, (string) $run_id ) );
 	}
 
 	/**
@@ -175,8 +197,9 @@ final class BackupStore {
 	 */
 	public static function drop() {
 		global $wpdb;
-		$table = self::table();
-		$wpdb->query( "DROP TABLE IF EXISTS {$table}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders, PluginCheck.Security.DirectDB.UnescapedDBParameter -- custom table/identifiers are prefixed or quoted; values prepared.
+		$backup = self::table();
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- uninstall drops own custom table.
+		$wpdb->query( $wpdb->prepare( 'DROP TABLE IF EXISTS %i', $backup ) );
 		delete_site_option( self::VERSION_OPTION );
 	}
 }

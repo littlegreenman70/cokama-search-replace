@@ -30,10 +30,11 @@ final class RunConfig {
 	const MAX_LENGTH = 4096;
 
 	/**
-	 * Build a config from raw request data (already unslashed).
+	 * Build a config from request data (already unslashed and field-sanitised).
 	 *
-	 * Search and replace text is data, not markup: it is kept byte-for-byte
-	 * (sanitising it would change what is searched for) and always escaped on output.
+	 * Search and replace text is data, not markup: Sanitize::term keeps it
+	 * byte-for-byte (aside from invalid UTF-8 and control characters) and it
+	 * is always escaped on output.
 	 *
 	 * @param array<string,mixed> $input Raw input.
 	 * @param array<int,string>   $allowed_tables Tables the user may pick.
@@ -69,6 +70,9 @@ final class RunConfig {
 		);
 
 		$errors = array();
+		if ( ! empty( $input['_invalid_utf8'] ) ) {
+			$errors[] = __( 'The search text contains characters that aren\'t valid text.', 'cokama-search-replace' );
+		}
 		if ( Matcher::MODE_DOMAIN === $mode ) {
 			if ( null === DomainPairs::parse( $config['old_url'] ) ) {
 				$errors[] = __( 'Enter the old address as a full URL, for example https://old-site.com', 'cokama-search-replace' );
@@ -80,7 +84,7 @@ final class RunConfig {
 				$errors[] = __( 'The old and new addresses are the same, so there is nothing to change.', 'cokama-search-replace' );
 			}
 		} else {
-			if ( '' === $config['search'] ) {
+			if ( '' === $config['search'] && empty( $input['_invalid_utf8'] ) ) {
 				$errors[] = __( 'Enter the text to search for.', 'cokama-search-replace' );
 			} elseif ( strlen( $config['search'] ) > self::MAX_LENGTH || strlen( $config['replace'] ) > self::MAX_LENGTH ) {
 				$errors[] = __( 'Search and replace text must be under 4,096 characters.', 'cokama-search-replace' );

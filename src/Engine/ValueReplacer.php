@@ -101,7 +101,7 @@ final class ValueReplacer {
 	}
 
 	/**
-	 * Can PHP read this back? Never creates real objects (allowed_classes false).
+	 * Can the serialized parser read this back? Never calls unserialize().
 	 *
 	 * @param string $data Serialized text.
 	 * @return bool
@@ -111,8 +111,13 @@ final class ValueReplacer {
 		if ( 'b:0;' === $data ) {
 			return true;
 		}
-		// phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged,WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize -- validation only; allowed_classes false means no object code can run.
-		return false !== @unserialize( $data, array( 'allowed_classes' => false ) );
+		$walker = new SerializedWalker();
+		return null !== $walker->walk(
+			$data,
+			static function ( $value ) {
+				return $value;
+			}
+		);
 	}
 
 	/**

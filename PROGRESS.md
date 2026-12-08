@@ -34,3 +34,10 @@
 ## 2026-12-01 (Prompt 15 follow-up)
 
 - Require tagged `cokama/tools-core` ^1.3 so CI can resolve the renamed core on GitHub main.
+
+## 1.2.21 Prompt 20 (2026-12-08 Europe/Dublin)
+
+- Dedicated Sanitize::term + Settings API path for search/replace text.
+- Removed forbidden phpcs suppressions; SQL uses %i placeholders.
+- ValueReplacer validates serialized data via SerializedWalker (no unserialize).
+- Readme comparative wording removed. check-suppressions.sh added.
