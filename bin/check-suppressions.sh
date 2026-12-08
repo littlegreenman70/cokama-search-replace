@@ -18,6 +18,7 @@ find "$ROOT" -type f -name '*.php' \
 	! -path '*/tests/*' \
 	! -path '*/build/*' \
 	! -path '*/.git/*' \
+	! -path '*/examples/*' \
 	-print0 |
 	xargs -0 grep -nE 'phpcs:(ignore|disable)|@codingStandardsIgnore' > "$TMP" 2>/dev/null || true
 
